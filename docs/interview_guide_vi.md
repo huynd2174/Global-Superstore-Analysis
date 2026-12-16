@@ -173,7 +173,7 @@ Với các đơn có ít nhất 2 sub-category (12.237 đơn): support = tỷ l�
 * Dữ liệu tổng hợp (synthetic): tên khách lặp lại ở mọi quốc gia, thời gian giao hàng cố định theo ship mode, lợi nhuận có vẻ được sinh từ mức giảm giá.
 * Không có giá vốn, tồn kho, chi phí marketing, ngày cam kết giao hàng.
 * 48 tháng là chuỗi ngắn cho dự báo.
-* Đã chạy thành công trên Kaggle (private, CPU, 88,8 giây, ngày 16/12/2026), kết quả khớp bản chạy local. Notebook chưa public nên chưa có link Kaggle.
+* Bản trước (commit `73076f6`) đã chạy thành công trên Kaggle (private, CPU, 88,8 giây, ngày 16/12/2026), kết quả khớp local. Bản hiện tại (thêm port model Power BI gốc) mới test local, chưa chạy lại trên Kaggle. Notebook chưa public nên chưa có link Kaggle.
 
 ## 9. Có thể cải tiến
 

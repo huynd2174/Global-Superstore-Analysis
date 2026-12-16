@@ -43,7 +43,7 @@ See `CHANGELOG.md`. In short: a tested Python/SQL pipeline, a self-contained 19-
 | Same notebook, 5,000-row sample | Tested locally with sample data |
 | Unit and integration tests | 66 passed locally (`pytest -q`) |
 | Compatibility | Tested locally with full dataset on two stacks: Python 3.13 with pandas 3.1 / scikit-learn 1.10 / DuckDB 2.0 / statsmodels 0.15, and pandas 2.2 / scikit-learn 1.5 / DuckDB 1.1 / statsmodels 0.14 / SciPy 1.14 (closer to Kaggle's image). All 56 tests passed (before the original-model port; 66 now on the main stack) and `key_metrics.json` is identical on both |
-| Kaggle | Tested on Kaggle: private Save & Run All, CPU, latest container image (Python 3.13), 16 Dec 2026, 88.8 s; logged metrics identical to the local run |
+| Kaggle | Previous version (commit `73076f6`) tested on Kaggle; current version not yet re-run there. Private Save & Run All, CPU, latest container image (Python 3.13), 16 Dec 2026, 88.8 s; logged metrics identical to the local run |
 | GitHub Actions workflow | Static validation only until the branch is pushed |
 
 ## 5. Remaining gaps
