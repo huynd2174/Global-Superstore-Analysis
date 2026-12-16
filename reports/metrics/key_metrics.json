@@ -397,6 +397,6 @@
   "run": {
     "quick_run": false,
     "data_file": "global_superstore_2016_with_errors.xlsx",
-    "runtime_seconds": 25.9
+    "runtime_seconds": 27.1
   }
 }

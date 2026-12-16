@@ -13,15 +13,15 @@ CELLS = [
 
 ## 1. Project Overview
 
-This notebook is a complete, end-to-end analysis of a global office-supplies retailer. In one Run All it:
+This notebook upgrades an earlier **Power BI course project** on the same data (`powerbi/22024528_NguyenDucHuy_GK.pbix`). The original report's Power Query ETL, DAX measures and customer-segment rule were extracted from the `.pbix` and ported to Python (`original_model.py`, 100% parity with the values stored in the report); everything below starts from that model and extends it. In one Run All it:
 
-1. repairs a deliberately corrupted sales extract and documents every fix,
-2. explores revenue, profit, discounts, customers, products and shipping,
-3. answers the business questions in **SQL (DuckDB)** with CTEs and window functions,
-4. segments customers with **RFM** rules and **K-Means**, and compares the two,
+1. repairs a deliberately corrupted sales extract, documents every fix and reconciles the result with the original Power BI model (8.1),
+2. explores revenue, profit, discounts, customers, products and shipping, and re-tests the original report's insights (10.1),
+3. answers the business questions in **SQL (DuckDB)** with CTEs and window functions, including the original customer DAX measures (11),
+4. segments customers with **RFM** rules and **K-Means**, and compares both with the original DAX segments (12.2),
 5. runs cohort retention, Pareto/ABC, discount sensitivity and market basket analysis,
 6. forecasts monthly revenue with a leakage-free rolling-origin backtest,
-7. exports a **Power BI star schema**, figures and metric tables to `outputs/`.
+7. rebuilds the original report's **star schema** from the cleaned data and exports it with figures and metric tables to `outputs/`.
 
 Every number in the findings is computed below. Correlation is never presented as causation.
 """),
