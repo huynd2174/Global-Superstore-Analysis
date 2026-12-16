@@ -21,7 +21,8 @@ This repository started as a Power BI course project (May 2025): one `.pbix` rep
 | `CustomerSegment` DAX rule with fixed thresholds (1 Champion out of 17,414) | ported and compared with quintile-based RFM and K-Means (notebook 12.2) |
 | DAX time intelligence: Sales SPLY, YoY, YTD | the same in SQL (window functions, MoM/YoY, running totals), plus a backtested forecast |
 | Discount pages: revenue and margin by discount level | discount bands within each sub-category, break-even point, fixed-effects regression |
-| Insights: Tables lose money, Q4 peak, cut discounts above 30%, Consumer is the largest segment | each re-tested with numbers in the notebook (Tables: -$64K; Q4 = 34%; >30% discount = 88% of losses) |
+| 14 checkable insights in the write-up (segment and category mix, Tables loss, Q4 peak, Copiers/Phones, weak Sunday/Monday, ...) | each re-tested in notebook 10.1: 11 hold; 3 do not ("Central region earns most", "Furniture/Corporate gets the deepest discount", "Corporate buys most often") |
+| DAX `New Customers Count`, `Retained Customers Count` | rebuilt in SQL (`sql/11`). Under a year filter the original measures return all active customers as "new" (7,014 in 2015 vs 4,206 really new) and non-buyers as "retained" (8,693 vs 2,808 returning), because `FirstOrderDate` keeps the date filter; corrected DAX in the Power BI guide |
 | – | cohort retention, ABC, basket analysis, tests, CI, Kaggle notebook |
 
 Detail and the refresh steps for the `.pbix`: [`docs/powerbi_guide.md`](docs/powerbi_guide.md). Reconciliation numbers: `reports/metrics/original_vs_upgraded.json`.
@@ -79,7 +80,7 @@ flowchart LR
     A[Raw workbook<br/>51,802 rows with errors] --> B[clean&#40;&#41;<br/>logged fixes + validate&#40;&#41;]
     B --> C[Feature engineering<br/>Customer Key, margins, bands]
     C --> D[EDA<br/>pandas + Matplotlib]
-    C --> E[DuckDB<br/>10 SQL files]
+    C --> E[DuckDB<br/>11 SQL files]
     C --> F[RFM + K-Means<br/>cohorts, ABC, basket]
     C --> G[Forecast<br/>rolling-origin backtest]
     C --> H[Original Power BI model<br/>ported to Python, CSVs]
@@ -188,12 +189,12 @@ The original Power BI report (8 pages, ~100 visuals: overview, product, shipment
 │   ├── segmentation.py  advanced.py  forecasting.py  viz.py
 │   ├── original_model.py                      # port of the original Power Query + DAX
 │   └── star_schema.py                         # original model rebuilt from cleaned data
-├── sql/                                       # 10 reusable DuckDB queries
+├── sql/                                       # 11 reusable DuckDB queries
 ├── scripts/
 │   ├── build_notebook.py  notebook_content.py # assemble the notebook from src/ and sql/
 │   ├── run_notebook.py                        # execute it from a clean kernel
 │   └── extract_pbix_model.py                  # extract and check the original .pbix code
-├── tests/                                     # 66 pytest tests
+├── tests/                                     # 68 pytest tests
 ├── reports/
 │   ├── figures/          # 17 PNG charts
 │   ├── metrics/          # key_metrics.json, SQL results, model tables
@@ -226,7 +227,7 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 python scripts/run_notebook.py            # full data, ~20 s; or open the notebook and Run All
 python scripts/run_notebook.py --quick    # 5,000-row sample, writes to outputs/
-pytest -q                                 # 66 tests
+pytest -q                                 # 68 tests
 ```
 
 After editing anything in `src/superstore/` or `sql/`, run `python scripts/build_notebook.py` to refresh the notebook copy (a test fails otherwise).

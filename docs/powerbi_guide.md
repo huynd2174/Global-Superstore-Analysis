@@ -43,6 +43,8 @@ erDiagram
 | `IsLateShipment = ShippingDurationDays > 7`, `Late Shipment Rate %` = 0.21% | all 109 "late" lines were date errors; after cleaning the rate is 0% | measure kept for compatibility, but not reported as a KPI: the data has no promised delivery date |
 | `Total Customers = DISTINCTCOUNT(FactSales[Customer ID])` = 17,414 | US Customer IDs carry a regional digit, so one person can have up to four IDs | `DimCustomer[Customer Key]` added; count people with `DISTINCTCOUNT(DimCustomer[Customer Key])` = 15,707 |
 | `CustomerSegment` with fixed thresholds | only 1 Champion and 10 "Cannot Lose Them" customers out of 17,414 | notebook 12.2 compares it with quintile-based RFM and K-Means; thresholds should come from the data |
+| `FirstOrderDate` / `FirstOrderDateKey` are measures using `ALLEXCEPT(DimCustomer, ...)`, which leaves the date filter in place | under a year filter they return the first order *in that year*, so `New Customers Count` = all active customers (2015: 7,014 vs 4,206 really new) and `Retained Customers Count` = customers with no order in the year (BLANK < date is TRUE; 8,693 vs 2,808 returning). Totals without a date filter are correct (`sql/11`; derived from DAX filter-context rules, not executed in Power BI here) | use `New Customers (fixed)` and `Returning Customers` below |
+| `Profit YOY Growth %` divides `Current Year Profit` (whole year, via `ALL(DimDateFull)` + `VALUES(Year)`) by `Profit SPLY` (same period last year) | correct on a yearly visual, wrong on a quarter or month visual (full-year profit vs one month) | use `DIVIDE([Total Profit] - [Profit SPLY], [Profit SPLY])`, like the original `Sales YoY Growth %` |
 | ShipDateKey has no relationship | measures by ship date are impossible | add an inactive relationship and use `USERELATIONSHIP` |
 | README KPI card "Total Orders 25,273" | the model itself gives 25,723 (probably a typo in the README) | original README kept as is in `docs/powerbi_report_vi.md`; numbers in this repo come from the model |
 
@@ -56,6 +58,28 @@ erDiagram
 
 ```DAX
 Total Customer Accounts = DISTINCTCOUNT ( DimCustomer[Customer Key] )
+
+New Customers (fixed) =
+    VAR PeriodStart = MIN ( DimDateFull[DateKey] )
+    VAR PeriodEnd = MAX ( DimDateFull[DateKey] )
+    RETURN
+        COUNTROWS (
+            FILTER (
+                VALUES ( FactSales[Customer ID] ),
+                VAR FirstKey = CALCULATE ( MIN ( FactSales[OrderDateKey] ), REMOVEFILTERS ( DimDateFull ) )
+                RETURN FirstKey >= PeriodStart && FirstKey <= PeriodEnd
+            )
+        )
+
+Returning Customers =
+    VAR PeriodStart = MIN ( DimDateFull[DateKey] )
+    RETURN
+        COUNTROWS (
+            FILTER (
+                VALUES ( FactSales[Customer ID] ),
+                CALCULATE ( MIN ( FactSales[OrderDateKey] ), REMOVEFILTERS ( DimDateFull ) ) < PeriodStart
+            )
+        )
 
 Loss Amount = - CALCULATE ( [Total Profit], FactSales[Profit] < 0 )
 Loss Line % = DIVIDE ( CALCULATE ( COUNTROWS ( FactSales ), FactSales[Profit] < 0 ), COUNTROWS ( FactSales ) )

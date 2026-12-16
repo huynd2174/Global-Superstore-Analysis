@@ -5,10 +5,11 @@
 ### Added
 - `powerbi/original_model/`: the original report's Power Query (7 queries), DAX measures (46) and `CustomerSegment` column, extracted from the .pbix by `scripts/extract_pbix_model.py`.
 - `src/superstore/original_model.py`: Python port of that model (same tables, keys, columns, thresholds); 100% parity with the data stored in the .pbix (`reports/metrics/original_model_parity.json`).
+- Notebook 10.1 re-tests the 14 checkable insights of the original write-up (11 hold, 3 do not).
 - Notebook 8.1 reconciles the original ETL with the cleaned data; 12.2 compares the original customer segments with RFM and K-Means.
 - `notebooks/00_complete_analysis.ipynb`: self-contained, Kaggle-ready notebook (19 sections) that runs end to end with Run All, on the full workbook or a 5,000-row sample (`QUICK_RUN`).
 - `src/superstore/`: tested modules for loading, cleaning with an audit log, feature engineering, DuckDB SQL, RFM and K-Means segmentation, cohort/ABC/discount/basket analysis, forecasting and the Power BI star schema.
-- `sql/`: 10 reusable DuckDB queries (CTEs, window functions, running totals, moving averages, MoM/YoY growth, CLV, cohort retention).
+- `sql/`: 11 reusable DuckDB queries (the 11th rebuilds the original report's customer DAX measures) (CTEs, window functions, running totals, moving averages, MoM/YoY growth, CLV, cohort retention).
 - Rolling-origin revenue forecast with model selection on 2014 and a held-out 2015 test.
 - Power BI star schema export with referential-integrity checks; `docs/powerbi_guide.md` with DAX measures and KPI definitions.
 - Verified on Kaggle (private Save & Run All, CPU, 85.4 s for the current notebook).

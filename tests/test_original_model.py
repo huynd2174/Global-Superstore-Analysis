@@ -75,3 +75,11 @@ def test_extracted_original_code_is_in_repo():
     assert len(list((folder / "power_query").glob("*.pq"))) == 7
     assert "SAMEPERIODLASTYEAR" in (folder / "measures.dax").read_text()
     assert "CustomerSegment" in (folder / "calculated_columns.dax").read_text()
+
+
+def test_retest_original_claims_shape(clean_small):
+    from superstore.features import add_features
+    from superstore.cleaning import add_customer_key
+    claims = om.retest_original_claims(add_features(add_customer_key(clean_small)))
+    assert len(claims) == 14
+    assert set(claims["Holds"]) <= {"yes", "no"}

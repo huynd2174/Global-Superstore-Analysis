@@ -238,3 +238,75 @@ def customer_segment(fact: pd.DataFrame, customer_col: str = "Customer ID",
     labels = ["New Customers", "Lost Customers", "Champions", "Cannot Lose Them", "At Risk", "Loyal"]
     segment = np.select(conditions, labels, default="Hibernating Customers")
     return pd.Series(segment, index=per.index, name="CustomerSegment")
+
+
+def retest_original_claims(df: pd.DataFrame) -> pd.DataFrame:
+    """Re-test the insights stated in the original report (docs/powerbi_report_vi.md).
+
+    ``df`` is the cleaned, feature-engineered line table. Each row gives the
+    original statement, the value recomputed here and whether the statement holds.
+    """
+    revenue = df["Sales"].sum()
+    share = lambda col: df.groupby(col)["Sales"].sum() / revenue  # noqa: E731
+    seg, cat, market = share("Segment"), share("Category"), share("Market")
+    by_cat = df.groupby("Category")[["Sales", "Profit"]].sum()
+    margin = by_cat["Profit"] / by_cat["Sales"]
+    tables = df.loc[df["Sub-Category"] == "Tables", ["Sales", "Profit"]].sum()
+    sub_profit = df.groupby("Sub-Category")["Profit"].sum().sort_values(ascending=False)
+    quarters = df.groupby([df["Order Date"].dt.year, df["Order Date"].dt.quarter])["Sales"].sum().unstack()
+    country = df.groupby("Country")["Sales"].sum().sort_values(ascending=False)
+    us_region = df[df["Country"] == "United States"].groupby("Region")["Profit"].sum().sort_values(ascending=False)
+    orders = df.drop_duplicates("Order ID")
+    weekday = orders["Order Date"].dt.day_name().value_counts(normalize=True)
+    ship_days = df.groupby("Ship Mode")["Shipping Days"].mean().sort_values()
+    disc = df.groupby(["Category", "Segment"])["Discount"].mean().sort_values(ascending=False)
+    freq = df.groupby(["Segment", "Customer Key"])["Order ID"].nunique().groupby("Segment").mean().sort_values(ascending=False)
+    q = df.groupby(df["Order Date"].dt.to_period("Q")).agg(s=("Sales", "sum"), o=("Order ID", "nunique"))
+    aov = q["s"] / q["o"]
+
+    rows = [
+        ("Consumer 51.48%, Corporate 30.25%, Home Office 18.26% of revenue",
+         f"{seg['Consumer']:.2%} / {seg['Corporate']:.2%} / {seg['Home Office']:.2%}",
+         abs(seg["Consumer"] - 0.5148) < 0.001),
+        ("Technology 37.53%, Furniture 32.5%, Office Supplies 29.9% of revenue",
+         f"{cat['Technology']:.2%} / {cat['Furniture']:.2%} / {cat['Office Supplies']:.2%}",
+         abs(cat["Technology"] - 0.3753) < 0.001),
+        ("Margin: Technology 14.00%, Office Supplies 13.68%, Furniture 6.94%",
+         f"{margin['Technology']:.2%} / {margin['Office Supplies']:.2%} / {margin['Furniture']:.2%}",
+         abs(margin["Furniture"] - 0.0694) < 0.001),
+        ("Tables: $757K revenue, -$64K profit",
+         f"${tables['Sales'] / 1e3:,.0f}K / ${tables['Profit'] / 1e3:,.0f}K", tables["Profit"] < 0),
+        ("Copiers highest profit, Phones second",
+         f"{sub_profit.index[0]}, {sub_profit.index[1]}",
+         list(sub_profit.index[:2]) == ["Copiers", "Phones"]),
+        ("Q4 has the highest revenue each year",
+         f"Q4 highest in {(quarters.idxmax(axis=1) == 4).sum()} of {len(quarters)} years",
+         bool((quarters.idxmax(axis=1) == 4).all())),
+        ("United States leads with > $2M revenue",
+         f"{country.index[0]}: ${country.iloc[0] / 1e6:.2f}M",
+         country.index[0] == "United States" and country.iloc[0] > 2e6),
+        ("Asia Pacific and Europe make up nearly 60% of revenue",
+         f"{market['Asia Pacific'] + market['Europe']:.1%}",
+         0.55 <= market["Asia Pacific"] + market["Europe"] <= 0.62),
+        ("Central region has the highest profit, then East, West, South",
+         "no 'Central' region outside the US; in the US: " + ", ".join(us_region.index),
+         us_region.index[0] == "Central US"),
+        ("Sunday (9.1%) and Monday have far fewer orders",
+         f"Sunday {weekday.get('Sunday', 0):.1%}, Monday {weekday.get('Monday', 0):.1%}",
+         weekday.get("Sunday", 0) < 0.12 and weekday.get("Monday", 0) < 0.12),
+        ("Standard Class ships slowest, Same Day fastest",
+         f"{ship_days.index[-1]} {ship_days.iloc[-1]:.1f} days, {ship_days.index[0]} {ship_days.iloc[0]:.1f} days",
+         ship_days.index[-1] == "Standard Class" and ship_days.index[0] == "Same Day"),
+        ("Furniture for Corporate has the highest average discount",
+         f"highest: {disc.index[0][0]} / {disc.index[0][1]} {disc.iloc[0]:.1%}; "
+         f"Furniture / Corporate {disc[('Furniture', 'Corporate')]:.1%}",
+         disc.index[0] == ("Furniture", "Corporate")),
+        ("Corporate customers buy most often",
+         ", ".join(f"{s} {v:.2f}" for s, v in freq.items()) + " orders per account",
+         freq.index[0] == "Corporate"),
+        ("Average sales per order around $450-550 per quarter",
+         f"${aov.min():,.0f}-${aov.max():,.0f}", 440 <= aov.min() and aov.max() <= 560),
+    ]
+    out = pd.DataFrame(rows, columns=["Original statement", "Recomputed (cleaned data)", "Holds"])
+    out["Holds"] = out["Holds"].map({True: "yes", False: "no"})
+    return out

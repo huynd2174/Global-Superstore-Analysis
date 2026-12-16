@@ -203,6 +203,15 @@
       "Pakistan": -22447.0
     }
   },
+  "original_claims": {
+    "tested": 14,
+    "hold": 11,
+    "do_not_hold": [
+      "Central region has the highest profit, then East, West, South",
+      "Furniture for Corporate has the highest average discount",
+      "Corporate customers buy most often"
+    ]
+  },
   "retention": {
     "year1_retention_by_cohort": {
       "2012": 0.2437,
@@ -388,6 +397,6 @@
   "run": {
     "quick_run": false,
     "data_file": "global_superstore_2016_with_errors.xlsx",
-    "runtime_seconds": 28.6
+    "runtime_seconds": 25.9
   }
 }

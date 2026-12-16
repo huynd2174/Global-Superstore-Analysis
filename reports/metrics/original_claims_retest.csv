@@ -1,0 +1,15 @@
+Original statement,Recomputed (cleaned data),Holds
+"Consumer 51.48%, Corporate 30.25%, Home Office 18.26% of revenue",51.48% / 30.25% / 18.27%,yes
+"Technology 37.53%, Furniture 32.5%, Office Supplies 29.9% of revenue",37.53% / 32.51% / 29.96%,yes
+"Margin: Technology 14.00%, Office Supplies 13.68%, Furniture 6.94%",13.99% / 13.69% / 6.94%,yes
+"Tables: $757K revenue, -$64K profit",$757K / $-64K,yes
+"Copiers highest profit, Phones second","Copiers, Phones",yes
+Q4 has the highest revenue each year,Q4 highest in 4 of 4 years,yes
+United States leads with > $2M revenue,United States: $2.30M,yes
+Asia Pacific and Europe make up nearly 60% of revenue,58.0%,yes
+"Central region has the highest profit, then East, West, South","no 'Central' region outside the US; in the US: Western US, Eastern US, Southern US, Central US",no
+Sunday (9.1%) and Monday have far fewer orders,"Sunday 9.1%, Monday 1.9%",yes
+"Standard Class ships slowest, Same Day fastest","Standard Class 5.0 days, Same Day 0.0 days",yes
+Furniture for Corporate has the highest average discount,highest: Furniture / Consumer 16.9%; Furniture / Corporate 16.8%,no
+Corporate customers buy most often,"Consumer 1.64, Corporate 1.64, Home Office 1.62 orders per account",no
+Average sales per order around $450-550 per quarter,$445-$532,yes

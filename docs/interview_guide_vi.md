@@ -31,8 +31,9 @@ Bản gốc (5/2025) là đồ án Power BI: toàn bộ ETL nằm trong Power Qu
    * Ngày bị đảo ngày/tháng được nạp nguyên trạng: 128 dòng có thời gian giao hàng âm (thấp nhất -320 ngày).
    * Toàn bộ 109 đơn "giao trễ" (> 7 ngày, `Late Shipment Rate %` = 0,21%) đều là lỗi ngày. Sau khi làm sạch, mọi đơn giao trong 0-7 ngày, nên KPI này không có ý nghĩa.
    * `Total Customers` đếm 17.414 Customer ID, nhưng ID khách Mỹ có thêm chữ số vùng; số khách thật là 15.707.
-4. **So sánh phân khúc gốc** (DAX, ngưỡng cố định) với RFM và K-Means: ngưỡng gốc quá chặt, chỉ 1 Champion trên 17.414 ID (40 nếu tính theo Customer Key).
-5. **Mở rộng**: SQL, cohort, ABC, phân tích giảm giá, dự báo, tests, CI, notebook Kaggle. Star schema xuất ra vẫn giữ đúng 7 bảng và tên cột gốc để report `.pbix` refresh được mà không sửa measure.
+4. **Kiểm chứng 14 nhận định trong báo cáo gốc** (notebook 10.1): 11 đúng, 3 không đúng ("Central lãi nhất", "Furniture/Corporate được giảm giá sâu nhất", "Corporate mua thường xuyên nhất"). Measure `FirstOrderDate` dùng `ALLEXCEPT(DimCustomer, ...)` nên không xóa bộ lọc ngày: khi lọc theo năm, nó trả về đơn đầu tiên *trong năm đó*. Vì vậy `New Customers Count` thực ra đếm mọi khách có mua trong năm (2015: 7.014, trong khi khách mới thật là 4.206), còn `Retained Customers Count` lại đếm khách *không* mua (8.693, trong khi khách quay lại thật là 2.808). Đã viết lại bằng SQL 11 và DAX sửa trong Power BI guide. Đây là kết luận suy ra từ quy tắc filter context của DAX, chưa chạy trực tiếp trong Power BI.
+5. **So sánh phân khúc gốc** (DAX, ngưỡng cố định) với RFM và K-Means: ngưỡng gốc quá chặt, chỉ 1 Champion trên 17.414 ID (40 nếu tính theo Customer Key).
+6. **Mở rộng**: SQL, cohort, ABC, phân tích giảm giá, dự báo, tests, CI, notebook Kaggle. Star schema xuất ra vẫn giữ đúng 7 bảng và tên cột gốc để report `.pbix` refresh được mà không sửa measure.
 
 **Câu trả lời mẫu khi bị hỏi "bạn đã làm gì thêm so với đồ án cũ?":** "Em lấy model Power BI cũ làm nền, trích code Power Query và DAX ra, port sang Python và kiểm tra khớp 100%. Khi chạy lại trên dữ liệu đã làm sạch, em phát hiện KPI giao trễ của bản cũ thực ra đang đo lỗi nhập ngày, và số khách bị đếm trùng vì ID có mã vùng. Sau đó em mở rộng thêm SQL, phân khúc khách hàng, phân tích giảm giá và dự báo."
 

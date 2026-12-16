@@ -15,7 +15,7 @@ def results(clean_small):
 
 
 def test_every_query_runs_and_returns_rows(results):
-    assert len(results) == 10
+    assert len(results) == 11
     for name, frame in results.items():
         assert len(frame) > 0, name
 
@@ -52,3 +52,21 @@ def test_queries_use_window_functions():
     queries = sql_runner.load_queries(SQL_DIR)
     assert sum(sql_runner.uses_window_function(q) for q in queries.values()) >= 6
     assert all(sql_runner.describe(q) for q in queries.values())
+
+
+def test_original_customer_measures_match_pandas(clean_small):
+    from superstore.cleaning import add_customer_key
+    from superstore.features import add_features
+    from superstore.sql_runner import connect, run_query
+    df = add_features(add_customer_key(clean_small))
+    query = (SQL_DIR / "11_original_customer_measures.sql").read_text()
+    out = run_query(connect(df), query).set_index("order_year")
+    first_year = df.groupby("Customer Key")["Order Date"].min().dt.year
+    assert out["new_customers"].sum() == df["Customer Key"].nunique()
+    total = df["Customer Key"].nunique()
+    for year, row in out.iterrows():
+        active = df.loc[df["Order Date"].dt.year == year, "Customer Key"]
+        assert row["new_customers"] == (first_year == year).sum()
+        assert row["returning_customers"] == active[active.map(first_year) < year].nunique()
+        assert row["new_customers_original_dax"] == active.nunique()
+        assert row["retained_customers_original_dax"] == total - active.nunique()

@@ -519,11 +519,26 @@ METRICS["countries"] = {"loss_making_countries": int(is_loss.sum()),
 ("md", r"""
 **What we found.** All 12 largest countries are profitable. 31 smaller countries lose money overall (9% of revenue); the largest losses are Turkey (-$98K on $109K of sales), Nigeria (-$81K) and the Netherlands (-$41K). The difference is striking: loss-making countries give an average discount of 49%, profitable countries 1.4% (simple average of country means). In this dataset discount policy is set largely at country level, so the geographic view and the discount finding are the same story. **What next:** country-level discount rules (Recommendation 2) target the problem directly.
 """),
+("md", r"""
+### 10.1 Re-testing the original report's insights
+
+**What:** the original Power BI write-up (`docs/powerbi_report_vi.md`) states 14 checkable insights. Each is recomputed here on the cleaned data, per customer account where customers are counted.
+"""),
+("code", r"""
+claims = retest_original_claims(df)
+display(claims)
+save_table(claims, "original_claims_retest")
+METRICS["original_claims"] = {"tested": int(len(claims)), "hold": int((claims["Holds"] == "yes").sum()),
+                              "do_not_hold": claims.loc[claims["Holds"] == "no", "Original statement"].tolist()}
+"""),
+("md", r"""
+**What we found.** 11 of 14 statements hold, including the headline ones: the segment and category mix, Furniture's 6.9% margin, the Tables loss (-$64K), Copiers and Phones as profit leaders, the Q4 peak and the weak Sunday/Monday order days. Three do not hold on this data. There is no "Central" region outside the US, and within the US the Western US earns most. Furniture discounts are almost identical across segments (Consumer is marginally highest, not Corporate). Orders per customer account are also almost identical across segments (Consumer 1.64, Corporate 1.64, Home Office 1.62), so "Corporate buys most often" is not supported. Everything else from the original report is kept and extended below.
+"""),
 # =============================================================== 11 SQL
 ("md", r"""
 ## 11. SQL Analysis (DuckDB)
 
-**What:** the same cleaned table is loaded into an in-memory DuckDB database as `sales`, and ten reusable queries from `sql/` are executed. **Why:** most analytics teams work in SQL; these queries can run unchanged against a warehouse table with the same columns.
+**What:** the same cleaned table is loaded into an in-memory DuckDB database as `sales`, and eleven reusable queries from `sql/` are executed (the eleventh rebuilds the original report's customer DAX measures). **Why:** most analytics teams work in SQL; these queries can run unchanged against a warehouse table with the same columns.
 
 Techniques used: CTEs, `RANK`/`DENSE_RANK`/`ROW_NUMBER`, running totals (`SUM ... OVER (PARTITION BY ... ORDER BY ...)`), 3-month moving average (`ROWS BETWEEN 2 PRECEDING`), MoM/YoY growth with `LAG`, `PERCENT_RANK`, `QUANTILE_CONT`, customer lifetime value and cohort retention.
 """),
@@ -549,6 +564,7 @@ for name, query in SQL_QUERIES.items():
 * **07:** the most valuable account (Sean Miller, USCA) is unprofitable over its lifetime, a reminder that revenue-based CLV can reward heavy discounting.
 * **08:** only 19-24% of a yearly cohort buys again in the following year (chart below).
 * **09:** shipping time is fixed per ship mode in every market; cost-to-revenue is what differs.
+* **11:** the original report's customer measures in SQL. In the `.pbix`, `FirstOrderDate` is a measure whose `ALLEXCEPT(DimCustomer, ...)` does not clear the date filter, so under a year filter it returns the first order *in that year*. As a result `New Customers Count` returns all active customers (7,014 accounts in 2015, of which 4,206 are really new) and `Retained Customers Count` returns customers who did *not* buy (8,693 vs 2,808 who came back). The SQL gives both the original behaviour (`*_original_dax`) and the intended definitions; new customers bring 50% of 2015 revenue.
 """),
 ("code", r"""
 cohort = sql_results["08_cohort_retention"].pivot(index="cohort_year", columns="years_since_first", values="retention_rate")
