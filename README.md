@@ -1,3 +1,58 @@
+# Global Superstore | Profitability and customer retention
+
+**Kaggle Run All.** With internet enabled and no input attached, the notebook downloads the public source data at commit `84407ef527` into temporary storage and verifies SHA-256. For an offline run, attach the original files under their original names.
+
+[Open the analysis notebook](notebooks/00_complete_analysis.ipynb) · [Hướng dẫn phỏng vấn](docs/interview_guide_vi.md) · [Original Power BI report](22024528_NguyenDucHuy_GK.pbix)
+
+## Where to investigate first
+
+The repository workbook covers 2012–2015. Using the cleaning and order definitions below, Tables lost **64,083.41** on **757,041.94** in sales. Asia Pacific Tables discounted above 40% lost 32,197.83 across 79 distinct order keys. Compare prices and fulfillment costs within that market before testing a narrower discount policy. The association alone cannot establish causality.
+
+Of 17,414 distinct account IDs, 11,980 placed one observed order. The share active one month after first observed purchase was **1.62%** among 16,890 eligible accounts. The RFM rule identifies 1,145 repeat accounts with above-or-equal median sales and longer-than-median recency. A randomized win-back test could measure incremental profit after costs. These are historical observations, not measured campaign effects.
+
+## Run offline
+
+1. Import `notebooks/00_complete_analysis.ipynb` into Kaggle and attach a private input containing [the original workbook](global_superstore_2016_with_errors.xlsx) under its original filename. The notebook finds it recursively. For multiple matches, set `SOURCE` in the first code cell.
+2. Choose **Run All** on CPU. No API credentials or internet are required with dependencies installed. The outputs directory contains 15 aggregate CSVs and three PNGs covering the six original dashboard topics, quality checks, RFM and cohorts. On Kaggle these appear under `/kaggle/working/outputs`.
+3. Locally, use Python 3.10+ and run the following from the repository root in an isolated environment.
+
+```bash
+python -m pip install -r requirements-retail.txt
+python -m unittest discover -s tests
+jupyter lab notebooks/00_complete_analysis.ipynb
+```
+
+## Rebuild the original reporting model
+
+The notebook uses the source workbook and keeps the Power BI file untouched. It covers each original page and adds checks for conflicting keys and dates.
+
+| Page | Outputs |
+|---|---|
+| Overview | SQL summary, order count bridge, monthly AOV, margin, growth and YTD |
+| Product | Sales mix, profit rank, sub-category results |
+| Customer | Consumer, Corporate and Home Office plus RFM and cohort analysis |
+| Geography | Markets, countries and the market–region–country breakdown |
+| Discount | Margin by discount band and market–product combinations |
+| Operations | Shipping cost, mean and 90th percentile of valid dispatch days |
+
+To rebuild the model in Power BI, set `EXPORT_MODEL = True` in a **private** run. Import the six CSVs in `outputs/private_model`. Keep the refresh together because surrogate keys are regenerated. Leave line-level files out of GitHub and public notebook outputs. Switching the flag off does not delete existing exports.
+
+Use a one-to-many relationship from DimCustomer, DimProduct, DimGeography and DimShipMode to FactSales on the matching key. Mark DimDate as the date table and link its date field to order_date (active) and ship_date (inactive). The notebook supplies DAX equivalents for review. They have not been run in Power BI Desktop.
+
+## Reconciliation with Power BI
+
+The original Power BI notes below are preserved as historical documentation. The notebook reads the raw workbook independently. It normalizes identifiers, sub-category labels and currency/percentage strings. It removes 512 repeated analytical records from 51,802 lines and quarantines six extreme or sub-cent records. It retains 51,284 lines with sales of 12,642,253.22 and profit of 1,467,556.70. Review the explicit thresholds before applying this to another source.
+
+SQLite finds 25,723 normalized order codes, 450 more than the historical 25,273. Separating accounts that share a code adds another 11. Counting distinct (customer ID, order ID) pairs yields **25,734** orders, versus **25,273** in the earlier notes. The notebook flags 80 pairs with multiple dates and assigns the earliest date within each pair. This assumption can affect monthly sales and retention. Reconcile against the Power BI transformations before comparing order KPIs. Customer IDs may represent multiple accounts per individual.
+
+Valid lines sum to 1,358,064.41 in shipping cost. Dispatch intervals use the original dates on each line. The interval check excludes 237 lines outside 0–30 days, preserving their financial values. Mean dispatch time is 5.00 days for Standard Class and 2.18 days for First Class. Nine orders span modes. Four invalid quantities are masked only for quantity reporting. No promised arrival dates are present, so the notebook does not estimate late delivery rates.
+
+Quarterly or annual margins should use total profit divided by total sales. Order counts by product are non-additive. In the cohort export, monthly columns are indexed from zero, rates are fractions and blank cells are outside the observation window.
+
+**Verification** · The workbook results above came from running all code cells in order in a fresh local IPython process. The notebook passed nbformat validation and the unit tests use small constructed records. Kaggle V2 also completed on CPU in 47.3 seconds on 16 December 2026. The six views use Python and SQL. The proposed DAX measures have not been executed in Power BI Desktop.
+
+---
+
 # Mô tả chi tiết Project Power BI - Global Superstore
 
 ## 1. Tổng quan Project
