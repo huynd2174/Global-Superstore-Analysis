@@ -1,6 +1,6 @@
 # Running the notebook on Kaggle
 
-These are the steps used for the private Kaggle runs on 16 Dec 2026 (current notebook: Save & Run All in 85.4 s on CPU, metrics identical to the local run) (CPU, latest container image, Save & Run All in 88.8 s, metrics identical to the local run). It uses only libraries in Kaggle's default Python image and needs no API keys or GPU.
+These are the steps used for the private Kaggle runs on 16 Dec 2026 (current notebook: Save & Run All in 85.4 s on CPU, metrics identical to the local run). It uses only libraries in Kaggle's default Python image and needs no API keys or GPU.
 
 ## 1. Create the dataset
 
