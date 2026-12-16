@@ -1,0 +1,16 @@
+category,rank_in_category,product_name,revenue,profit,profit_margin,units
+Furniture,1,"Hon Executive Leather Armchair, Adjustable",58193.48,5997.25,0.1031,169.0
+Furniture,2,"Office Star Executive Leather Armchair, Adjustable",50661.68,4710.98,0.093,141.0
+Furniture,3,"Harbour Creations Executive Leather Armchair, Adjustable",50121.52,10427.33,0.208,142.0
+Furniture,4,"SAFCO Executive Leather Armchair, Black",41923.53,7154.28,0.1707,111.0
+Furniture,5,"Novimex Executive Leather Armchair, Adjustable",40585.13,5562.35,0.1371,124.0
+Office Supplies,1,"Eldon File Cart, Single Width",34387.72,4238.89,0.1233,321.0
+Office Supplies,2,"Hoover Stove, White",32842.61,-2180.63,-0.0664,81.0
+Office Supplies,3,"Hoover Stove, Red",31663.78,11807.97,0.3729,62.0
+Office Supplies,4,"Rogers File Cart, Single Width",29466.31,2394.9,0.0813,262.0
+Office Supplies,5,"Smead Lockers, Industrial",28991.66,3630.44,0.1252,187.0
+Technology,1,"Apple Smart Phone, Full Size",86935.78,5921.58,0.0681,171.0
+Technology,2,"Cisco Smart Phone, Full Size",76441.53,17238.52,0.2255,139.0
+Technology,3,"Motorola Smart Phone, Full Size",73156.3,17027.11,0.2327,134.0
+Technology,4,"Nokia Smart Phone, Full Size",71904.56,9938.2,0.1382,147.0
+Technology,5,Canon imageCLASS 2200 Advanced Copier,61599.82,25199.93,0.4091,20.0

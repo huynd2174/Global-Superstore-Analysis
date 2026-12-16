@@ -1,0 +1,16 @@
+market,segment,customers,repeat_rate,avg_orders,revenue_per_customer
+Africa,Consumer,1050,0.1,1.11,403.59
+Africa,Corporate,608,0.1118,1.13,337.07
+Africa,Home Office,397,0.0907,1.1,390.6
+Asia Pacific,Consumer,2565,0.2897,1.43,801.74
+Asia Pacific,Corporate,1481,0.291,1.43,820.49
+Asia Pacific,Home Office,895,0.3084,1.44,861.51
+Europe,Consumer,2062,0.3264,1.5,822.87
+Europe,Corporate,1247,0.3039,1.48,829.12
+Europe,Home Office,726,0.3237,1.48,766.78
+LATAM,Consumer,1913,0.2865,1.4,592.71
+LATAM,Corporate,1087,0.2466,1.38,593.61
+LATAM,Home Office,702,0.2749,1.37,549.15
+USCA,Consumer,500,0.822,5.36,2394.24
+USCA,Corporate,292,0.8185,5.39,2484.45
+USCA,Home Office,182,0.8352,5.21,2426.09

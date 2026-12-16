@@ -1,0 +1,21 @@
+market,ship_mode,orders,avg_shipping_days,p90_shipping_days,shipping_cost_to_revenue
+Africa,Same Day,113,0.04,0.0,0.2
+Africa,First Class,327,2.19,3.0,0.173
+Africa,Second Class,482,3.22,5.0,0.1242
+Africa,Standard Class,1366,4.96,6.0,0.0844
+Asia Pacific,Same Day,368,0.03,0.0,0.1708
+Asia Pacific,First Class,1028,2.17,3.0,0.1762
+Asia Pacific,Second Class,1415,3.21,5.0,0.1273
+Asia Pacific,Standard Class,4269,4.99,6.0,0.0827
+Europe,Same Day,316,0.05,0.0,0.1682
+Europe,First Class,908,2.18,3.0,0.166
+Europe,Second Class,1216,3.24,5.0,0.1201
+Europe,Standard Class,3573,5.02,7.0,0.0812
+LATAM,Same Day,273,0.04,0.0,0.1726
+LATAM,First Class,754,2.22,3.0,0.1708
+LATAM,Second Class,1023,3.21,5.0,0.121
+LATAM,Standard Class,3094,5.02,7.0,0.0825
+USCA,Same Day,279,0.04,0.0,0.1797
+USCA,First Class,822,2.19,3.0,0.1563
+USCA,Second Class,1003,3.23,5.0,0.1204
+USCA,Standard Class,3099,5.0,7.0,0.0787
