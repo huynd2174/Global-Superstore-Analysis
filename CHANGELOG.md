@@ -11,7 +11,7 @@
 - `sql/`: 10 reusable DuckDB queries (CTEs, window functions, running totals, moving averages, MoM/YoY growth, CLV, cohort retention).
 - Rolling-origin revenue forecast with model selection on 2014 and a held-out 2015 test.
 - Power BI star schema export with referential-integrity checks; `docs/powerbi_guide.md` with DAX measures and KPI definitions.
-- Previous notebook version verified on Kaggle (private run, CPU, 88.8 s); current version not yet re-run there.
+- Verified on Kaggle (private Save & Run All, CPU, 85.4 s for the current notebook).
 - 56 pytest tests, GitHub Actions CI (tests + quick notebook run).
 - Documentation: methodology, data dictionary, Kaggle guide, executive summary, audit report, Vietnamese interview guide.
 - 17 report figures in `reports/figures/` and metric tables in `reports/metrics/`.

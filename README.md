@@ -2,7 +2,7 @@
 
 End-to-end analytics on 51,802 order lines (2012-2015) from the Global Superstore dataset: data cleaning with an audit trail, exploratory analysis, SQL analytics in DuckDB, RFM and K-Means customer segmentation, cohort retention, discount sensitivity, a backtested revenue forecast and a Power BI star schema. One notebook reproduces everything with **Run All**, on Kaggle or locally, on CPU, without API keys.
 
-> **Status.** The previous notebook version (commit `73076f6`) was tested on Kaggle: a private Save & Run All on CPU (latest container image, 16 Dec 2026) completed in 88.8 s with the same key metrics as the local run. The current version, which adds the original Power BI model port, is tested locally only and has not yet been re-run on Kaggle. Also tested locally on the full dataset (~20 s) and on the bundled 5,000-row sample. The Kaggle notebook is private, so no Kaggle link is published yet.
+> **Status.** Tested on Kaggle: the current notebook (with the original Power BI model port) passed a private Save & Run All on CPU (latest container image, 16 Dec 2026) in 85.4 s, with the same key metrics as the local run. Also tested locally on the full dataset (~20 s) and on the bundled 5,000-row sample. The Kaggle notebook is private, so no Kaggle link is published yet.
 
 ## Executive Summary
 

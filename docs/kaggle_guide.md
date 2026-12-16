@@ -1,6 +1,6 @@
 # Running the notebook on Kaggle
 
-These are the steps used for the private Kaggle run on 16 Dec 2026 of the previous notebook version (commit `73076f6`; the current version is not yet re-run on Kaggle) (CPU, latest container image, Save & Run All in 88.8 s, metrics identical to the local run). It uses only libraries in Kaggle's default Python image and needs no API keys or GPU.
+These are the steps used for the private Kaggle runs on 16 Dec 2026 (current notebook: Save & Run All in 85.4 s on CPU, metrics identical to the local run) (CPU, latest container image, Save & Run All in 88.8 s, metrics identical to the local run). It uses only libraries in Kaggle's default Python image and needs no API keys or GPU.
 
 ## 1. Create the dataset
 
@@ -16,7 +16,7 @@ These are the steps used for the private Kaggle run on 16 Dec 2026 of the previo
 
 ## 3. Run
 
-* **Run All**. The full-data Kaggle run took 88.8 s including start-up (about 20 s locally).
+* **Run All**. The full-data Kaggle run took 85-89 s including start-up (about 20 s locally).
 * For a pipeline check, set `QUICK_RUN = True` in Section 5 (needs `superstore_sample.csv` in the dataset).
 * If the file is not found automatically, add a cell at the top: `import os; os.environ["SUPERSTORE_DATA"] = "/kaggle/input/<dataset-name>/<file>"`.
 
