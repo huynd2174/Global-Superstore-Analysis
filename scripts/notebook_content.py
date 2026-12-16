@@ -853,7 +853,7 @@ Each recommendation lists the evidence, the assumption it relies on and its main
 * Add margin-based CLV (e.g. BG/NBD + Gamma-Gamma) for customers with repeat history.
 * Forecast at market × category level with hierarchical reconciliation.
 * Move the SQL layer into dbt models on a warehouse, with tests on the same validation rules.
-* Publish the notebook on Kaggle with the dataset attached (not done yet; no Kaggle link is claimed here).
+* Publish the notebook on Kaggle (it has been run privately on Kaggle; no public link yet).
 """),
 ("md", r"""
 ## 19. References

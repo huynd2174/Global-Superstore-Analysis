@@ -158,7 +158,7 @@ Với các đơn có ít nhất 2 sub-category (12.237 đơn): support = tỷ l�
 * Dữ liệu tổng hợp (synthetic): tên khách lặp lại ở mọi quốc gia, thời gian giao hàng cố định theo ship mode, lợi nhuận có vẻ được sinh từ mức giảm giá.
 * Không có giá vốn, tồn kho, chi phí marketing, ngày cam kết giao hàng.
 * 48 tháng là chuỗi ngắn cho dự báo.
-* Chưa chạy trên Kaggle.
+* Đã chạy thành công trên Kaggle (private, CPU, 88,8 giây, ngày 16/12/2026), kết quả khớp bản chạy local. Notebook chưa public nên chưa có link Kaggle.
 
 ## 9. Có thể cải tiến
 
@@ -224,7 +224,7 @@ Chạy SQL ngay trong notebook, không cần server, đọc trực tiếp DataFr
 Lift cao nhất 1,05, tức gần như ngẫu nhiên. Em báo cáo đây là kết quả âm và không đề xuất combo, vì đề xuất không có bằng chứng sẽ làm mất uy tín phân tích.
 
 **19. Dự án có hạn chế gì?**
-Dữ liệu tổng hợp, không có giá vốn/tồn kho, phân tích giảm giá là quan sát, chuỗi thời gian ngắn, chưa chạy trên Kaggle.
+Dữ liệu tổng hợp, không có giá vốn/tồn kho, phân tích giảm giá là quan sát, chuỗi thời gian ngắn. Notebook Kaggle đang để private.
 
 **20. Nếu có thêm thời gian bạn làm gì?**
 Thiết kế A/B test trần giảm giá, làm CLV xác suất, dự báo theo thị trường × danh mục, và đưa SQL vào dbt.

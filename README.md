@@ -2,7 +2,7 @@
 
 End-to-end analytics on 51,802 order lines (2012-2015) from the Global Superstore dataset: data cleaning with an audit trail, exploratory analysis, SQL analytics in DuckDB, RFM and K-Means customer segmentation, cohort retention, discount sensitivity, a backtested revenue forecast and a Power BI star schema. One notebook reproduces everything with **Run All**, on Kaggle or locally, on CPU, without API keys.
 
-> **Status.** Notebook tested locally on the full dataset (clean kernel, ~20 s) and on the bundled 5,000-row sample. It has **not** yet been run on Kaggle, and no Kaggle link is published.
+> **Status.** Tested on Kaggle: a private Save & Run All on CPU (latest container image, 16 Dec 2026) completed in 88.8 s with the same key metrics as the local run. Also tested locally on the full dataset (~20 s) and on the bundled 5,000-row sample. The Kaggle notebook is private, so no Kaggle link is published yet.
 
 ## Executive Summary
 
@@ -190,7 +190,7 @@ The original Power BI report (8 pages, ~100 visuals: overview, product, shipment
 
 1. Create a Kaggle dataset from `data/raw/global_superstore_2016_with_errors.xlsx` (and optionally `data/sample/superstore_sample.csv`).
 2. Upload `notebooks/00_complete_analysis.ipynb` as a new notebook and attach the dataset.
-3. **Run All.** The notebook finds the file under `/kaggle/input/` and writes figures, tables and Power BI CSVs to `/kaggle/working/outputs/`. Internet is only needed to display the interactive Plotly map.
+3. **Run All** (verified on CPU, ~90 s including Kaggle's start-up). The notebook finds the file under `/kaggle/input/` and writes figures, tables and Power BI CSVs to `/kaggle/working/outputs/`. Internet is only needed to display the interactive Plotly map.
 
 Step-by-step notes: [`docs/kaggle_guide.md`](docs/kaggle_guide.md).
 
