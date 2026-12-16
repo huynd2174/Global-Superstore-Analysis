@@ -14,7 +14,7 @@ import nbformat as nbf
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ["paths", "cleaning", "features", "sql_runner", "segmentation", "advanced",
-           "forecasting", "star_schema", "viz"]
+           "forecasting", "original_model", "star_schema", "viz"]
 NOTEBOOK = ROOT / "notebooks" / "00_complete_analysis.ipynb"
 HELPER_TAG = "helper-module"
 

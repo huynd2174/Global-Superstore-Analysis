@@ -1,0 +1,53 @@
+TableName,ColumnName,PandasDataType
+DimCustomer,Customer ID,string
+DimCustomer,Customer Name,string
+DimCustomer,Segment,string
+DimCustomer,CustomerSegment,string
+DimDateFull,Date,datetime64[ns]
+DimDateFull,DateKey,string
+DimDateFull,Year,Int64
+DimDateFull,MonthNumber,Int64
+DimDateFull,Quarter,Int64
+DimDateFull,Month Name,string
+DimDateFull,Day Name,string
+DimDateFull,DayOfMonth,Int64
+DimDateFull,MonthWithYear,string
+DimDateFull,Day of Week,Int64
+DimDateFull,IsWeekend,bool
+DimGeography,Postal Code,string
+DimGeography,City,string
+DimGeography,State,string
+DimGeography,Country,string
+DimGeography,Region,string
+DimGeography,Market,string
+DimGeography,GeographyKey,Int64
+DimOrderPriority,Order Priority,string
+DimOrderPriority,OrderPriorityKey,Int64
+DimProduct,Product ID,string
+DimProduct,Category,string
+DimProduct,ProductLines,string
+DimProduct,Product Name,string
+DimProduct,Product Price Tier,string
+DimProduct,Color,string
+DimProduct,Brand,string
+DimProduct,AverageSellingPrice,Float64
+DimShipMode,Ship Mode,string
+DimShipMode,ShipModeKey,Int64
+FactSales,Row ID,string
+FactSales,Order ID,string
+FactSales,Customer ID,string
+FactSales,Product ID,string
+FactSales,Sales,Float64
+FactSales,Quantity,Int64
+FactSales,Discount,decimal.Decimal
+FactSales,Profit,Float64
+FactSales,Shipping Cost,Float64
+FactSales,OrderDateKey,string
+FactSales,ShipDateKey,string
+FactSales,GeographyKey,Int64
+FactSales,OrderPriorityKey,Int64
+FactSales,ShipModeKey,Int64
+FactSales,DiscountAmount_ETL,Float64
+FactSales,OriginalSales,Float64
+FactSales,ShippingDurationDays,Int64
+FactSales,IsLateShipment,bool

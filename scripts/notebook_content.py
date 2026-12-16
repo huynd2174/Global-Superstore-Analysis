@@ -203,7 +203,37 @@ if REPORTS:
 print("All validation checks passed.")
 """),
 ("md", r"""
-**What we found.** 51,802 raw rows become 51,290 clean order lines in 25,728 orders. All 115 Order Dates that disagreed with the Order ID are explained by a day/month swap, which confirms the rule rather than assuming it. 122 Ship Dates were repaired the same way, after which every shipping lag is between 0 and 7 days. Only 10 numeric cells had to be imputed, so imputation cannot move any headline figure. The cleaned totals ($12.64M revenue, $1.47M profit) match the KPI cards of the original Power BI report.
+**What we found.** 51,802 raw rows become 51,290 clean order lines in 25,728 orders. All 115 Order Dates that disagreed with the Order ID are explained by a day/month swap, which confirms the rule rather than assuming it. 122 Ship Dates were repaired the same way, after which every shipping lag is between 0 and 7 days. Only 10 numeric cells had to be imputed, so imputation cannot move any headline figure. The cleaned totals ($12.64M revenue, $1.47M profit) match the KPI cards of the original Power BI report; 8.1 reconciles the two line by line.
+"""),
+("md", r"""
+### 8.1 Reconciliation with the original Power BI ETL
+
+**What:** the original project did its ETL in Power Query and its logic in DAX inside `powerbi/22024528_NguyenDucHuy_GK.pbix`. That code is extracted verbatim to `powerbi/original_model/` and ported to Python in `original_model.py` (same tables, keys, columns and thresholds). Checked against the data stored in the `.pbix`, the port reproduces 100% of the derived values (Brand, Color, Product Price Tier, DiscountAmount_ETL, OriginalSales, CustomerSegment, calendar). Here the original ETL is run on the cleaned data and compared with what the original model loaded.
+"""),
+("code", r"""
+# Values loaded in the original .pbix, read with scripts/extract_pbix_model.py
+# (full output: reports/metrics/original_vs_upgraded.json; a test keeps these in sync).
+ORIGINAL_MODEL = {"Order lines": 51281, "Revenue": 12640483.77, "Total Profit": 1467177.68,
+                  "Total Orders": 25723, "Total Customers": 17414,
+                  "Average Shipping Duration Days": 3.9451, "Negative shipping durations": 128,
+                  "Late shipments (> 7 days)": 109}
+orig_model = build_original_model(clean_df)
+orig_kpi = original_kpis(orig_model["FactSales"])
+fact0 = orig_model["FactSales"]
+recon = pd.DataFrame({
+    "Original Power BI model": ORIGINAL_MODEL,
+    "Original ETL on cleaned data": {
+        "Order lines": len(fact0), "Revenue": orig_kpi["Revenue"], "Total Profit": orig_kpi["Total Profit"],
+        "Total Orders": orig_kpi["Total Orders"], "Total Customers": orig_kpi["Total Customers"],
+        "Average Shipping Duration Days": orig_kpi["Average Shipping Duration Days"],
+        "Negative shipping durations": int((fact0["ShippingDurationDays"] < 0).sum()),
+        "Late shipments (> 7 days)": int(fact0["IsLateShipment"].sum())},
+})
+display(recon.round(2))
+METRICS["original_model_reconciliation"] = {k: {i: float(v) for i, v in col.items()} for k, col in recon.items()}
+"""),
+("md", r"""
+**What we found.** Totals move by less than 0.03%: the cleaned data restores 9 order lines that the original load dropped. The real difference is in the dates. The original model loaded the day/month-swapped dates as they were, so 128 lines had negative shipping durations (down to -320 days) and all 109 "late shipments" (> 7 days) were date errors. After cleaning, every shipment takes 0-7 days, so the original `Late Shipment Rate %` measure (0.21%) was measuring data-entry errors, not late deliveries, and has no signal on this dataset. The original `Total Customers` (17,414 Customer IDs) also over-counts people, because US Customer IDs carry a regional digit (section 9).
 """),
 # =============================================================== 9 features
 ("md", r"""
@@ -635,6 +665,23 @@ savefig(fig, "14_rfm_vs_kmeans")
 
 **RFM vs K-Means.** The two methods agree on the extremes: every Champion and Loyal account falls in the high-value cluster, and 83% of Hibernating accounts fall in the lapsed cluster. They disagree in the middle (Adjusted Rand Index 0.49): "Promising High-Value" accounts are split, because K-Means weighs frequency more than a one-time large purchase. **Which to use:** RFM rules are easier to explain to a marketing team and stable over time; K-Means is useful to check that the rule thresholds match natural groupings. Using RFM for campaigns and K-Means as a validation tool is a reasonable split.
 """),
+("md", r"""
+**The original report's segments.** The original Power BI model already segmented customers with a hand-tuned DAX rule (`DimCustomer[CustomerSegment]`: New, Lost, Champions, Cannot Lose Them, At Risk, Loyal, Hibernating). `customer_segment()` ports it with the same thresholds. Below it is run per customer account (`Customer Key`) and compared with RFM and K-Means.
+"""),
+("code", r"""
+rfm["Original Segment"] = customer_segment(df, "Customer Key").reindex(rfm.index)
+orig_counts = rfm["Original Segment"].value_counts()
+display(orig_counts.to_frame("customers"))
+ari_orig_rfm = float(adjusted_rand_score(rfm["Original Segment"], rfm["RFM Segment"]))
+ari_orig_km = float(adjusted_rand_score(rfm["Original Segment"], labels))
+display(pd.crosstab(rfm["Original Segment"], rfm["RFM Segment"]).reindex(columns=[s for s in SEGMENT_ORDER if s in set(rfm["RFM Segment"])]))
+print(f"Adjusted Rand Index: original rule vs RFM {ari_orig_rfm:.3f}, original rule vs K-Means {ari_orig_km:.3f}")
+METRICS["original_segments"] = {"counts": {k: int(v) for k, v in orig_counts.items()},
+                                "ari_vs_rfm": ari_orig_rfm, "ari_vs_kmeans": ari_orig_km}
+"""),
+("md", r"""
+**What we found.** Per customer account, the original rule puts 33% of accounts in New, 30% in Lost, 22% in Hibernating and 13% in Loyal, but only 40 accounts in Champions and 25 in Cannot Lose Them. Its top tiers need at least 6 orders, $5,500 of revenue and a purchase in the last 45 days, which almost no account meets, so the report's two most valuable segments are nearly empty. (Keyed on the raw Customer ID, as in the original report, the same rule finds a single Champion, because US customers are split across regional IDs.) The rule agrees more with K-Means (Adjusted Rand Index 0.55) than with the quintile-based RFM segments (0.40). **Upgrade decision:** keep the original segment names the business already uses, but set the thresholds from the data (RFM quintiles) and use K-Means as a check, instead of fixed hand-picked numbers.
+"""),
 ("md", "### 12.3 Quarterly cohort retention (Q7)"),
 ("code", r"""
 cq = cohort_matrix(df, "Q")
@@ -759,7 +806,7 @@ savefig(fig, "17_forecast")
 ("md", r"""
 ### 14.1 Power BI export (star schema)
 
-**What:** convert the clean table into one fact table and five dimensions, check referential integrity, and export CSVs that load straight into Power BI (see `docs/powerbi_guide.md` for relationships, DAX measures and KPI definitions). Power BI is **not** needed to run anything in this notebook.
+**What:** rebuild the original report's model (FactSales plus DimCustomer, DimProduct, DimGeography, DimShipMode, DimOrderPriority and DimDateFull, with the original keys and ETL columns) from the cleaned data, check referential integrity, and export CSVs that can replace the original Excel source of the `.pbix` (see `docs/powerbi_guide.md`). Additions to the original: `DimCustomer[Customer Key]` and a check that no shipping duration is negative. Power BI is **not** needed to run anything in this notebook.
 """),
 ("code", r"""
 star = build_star_schema(df)

@@ -27,6 +27,28 @@
     "missing_values_excluding_postal_code": 0,
     "postal_code_missing_share": 0.8051
   },
+  "original_model_reconciliation": {
+    "Original Power BI model": {
+      "Order lines": 51281.0,
+      "Revenue": 12640483.77,
+      "Total Profit": 1467177.68,
+      "Total Orders": 25723.0,
+      "Total Customers": 17414.0,
+      "Average Shipping Duration Days": 3.9451,
+      "Negative shipping durations": 128.0,
+      "Late shipments (> 7 days)": 109.0
+    },
+    "Original ETL on cleaned data": {
+      "Order lines": 51290.0,
+      "Revenue": 12642501.83878,
+      "Total Profit": 1467528.851458,
+      "Total Orders": 25728.0,
+      "Total Customers": 17415.0,
+      "Average Shipping Duration Days": 3.96937,
+      "Negative shipping durations": 0.0,
+      "Late shipments (> 7 days)": 0.0
+    }
+  },
   "kpi": {
     "revenue": 12642501.83878,
     "profit": 1467528.851458,
@@ -272,6 +294,19 @@
       0.277141
     ]
   },
+  "original_segments": {
+    "counts": {
+      "New Customers": 5180,
+      "Lost Customers": 4639,
+      "Hibernating Customers": 3382,
+      "Loyal": 2052,
+      "At Risk": 389,
+      "Champions": 40,
+      "Cannot Lose Them": 25
+    },
+    "ari_vs_rfm": 0.40402,
+    "ari_vs_kmeans": 0.550709
+  },
   "abc": {
     "A": {
       "products": 1066.0,
@@ -343,15 +378,16 @@
   },
   "star_schema": {
     "FactSales": 51290,
-    "DimCustomer": 15707,
-    "DimProduct": 3788,
-    "DimGeography": 3828,
+    "DimOrderPriority": 4,
     "DimShipMode": 4,
-    "DimDate": 1468
+    "DimProduct": 3788,
+    "DimGeography": 3856,
+    "DimCustomer": 17415,
+    "DimDateFull": 1493
   },
   "run": {
     "quick_run": false,
     "data_file": "global_superstore_2016_with_errors.xlsx",
-    "runtime_seconds": 18.8
+    "runtime_seconds": 28.6
   }
 }

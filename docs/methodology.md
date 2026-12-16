@@ -67,4 +67,4 @@ Baskets are orders with at least two different sub-categories (12,237 orders). F
 
 ## 12. Power BI star schema
 
-`FactSales` (one row per order line) joins to `DimCustomer`, `DimProduct`, `DimGeography`, `DimShipMode` and `DimDate` (twice: order date and ship date). Surrogate keys are integers; integrity checks confirm every foreign key exists and the fact grain is unique.
+The schema is the original report's model, ported from its Power Query code (`original_model.py`): `FactSales` (one row per order line) joins to `DimCustomer` (Customer ID), `DimProduct` (Product ID), `DimGeography`, `DimShipMode`, `DimOrderPriority` and `DimDateFull` (order date; ship date as an inactive relationship). Integrity checks confirm every foreign key exists, the fact grain is unique and no shipping duration is negative. `DimCustomer[Customer Key]` is added for per-person counts.

@@ -21,6 +21,21 @@ Dự án làm 5 việc:
 
 Kết quả cuối là một notebook chạy từ đầu đến cuối trong khoảng 20 giây, 17 biểu đồ, các bảng kết quả, và bộ bảng dữ liệu dạng star schema để đưa vào Power BI.
 
+### 1.1 Bản gốc làm gì và bản nâng cấp thay đổi gì
+
+Bản gốc (5/2025) là đồ án Power BI: toàn bộ ETL nằm trong Power Query, logic nằm trong DAX, không có Python. Bản nâng cấp **không viết lại từ đầu** mà lấy chính model đó làm nền:
+
+1. **Trích xuất code gốc** từ file `.pbix` ra `powerbi/original_model/`: 7 query Power Query (FactSales và 6 bảng Dim), 46 measure DAX, cột `CustomerSegment`.
+2. **Port sang Python** (`original_model.py`) với đúng tên bảng, khóa, cột và ngưỡng. Kiểm tra trên dữ liệu lưu trong `.pbix`: khớp 100% Brand, Color, Price Tier, DiscountAmount_ETL, OriginalSales, CustomerSegment, bảng ngày.
+3. **Chạy lại ETL gốc trên dữ liệu đã làm sạch** và đối chiếu: tổng doanh thu/lợi nhuận lệch < 0,03%, nhưng phát hiện 3 lỗi logic của bản gốc:
+   * Ngày bị đảo ngày/tháng được nạp nguyên trạng: 128 dòng có thời gian giao hàng âm (thấp nhất -320 ngày).
+   * Toàn bộ 109 đơn "giao trễ" (> 7 ngày, `Late Shipment Rate %` = 0,21%) đều là lỗi ngày. Sau khi làm sạch, mọi đơn giao trong 0-7 ngày, nên KPI này không có ý nghĩa.
+   * `Total Customers` đếm 17.414 Customer ID, nhưng ID khách Mỹ có thêm chữ số vùng; số khách thật là 15.707.
+4. **So sánh phân khúc gốc** (DAX, ngưỡng cố định) với RFM và K-Means: ngưỡng gốc quá chặt, chỉ 1 Champion trên 17.414 ID (40 nếu tính theo Customer Key).
+5. **Mở rộng**: SQL, cohort, ABC, phân tích giảm giá, dự báo, tests, CI, notebook Kaggle. Star schema xuất ra vẫn giữ đúng 7 bảng và tên cột gốc để report `.pbix` refresh được mà không sửa measure.
+
+**Câu trả lời mẫu khi bị hỏi "bạn đã làm gì thêm so với đồ án cũ?":** "Em lấy model Power BI cũ làm nền, trích code Power Query và DAX ra, port sang Python và kiểm tra khớp 100%. Khi chạy lại trên dữ liệu đã làm sạch, em phát hiện KPI giao trễ của bản cũ thực ra đang đo lỗi nhập ngày, và số khách bị đếm trùng vì ID có mã vùng. Sau đó em mở rộng thêm SQL, phân khúc khách hàng, phân tích giảm giá và dự báo."
+
 ## 2. Bài toán kinh doanh
 
 Doanh thu tăng 23,9%/năm nhưng **biên lợi nhuận đứng yên ở 11-12%**. Ban lãnh đạo muốn biết:

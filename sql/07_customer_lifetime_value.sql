@@ -20,4 +20,4 @@ SELECT
     ROUND(lifetime_revenue / orders, 2)                                         AS avg_order_value,
     ROUND(PERCENT_RANK() OVER (PARTITION BY market ORDER BY lifetime_revenue), 4) AS revenue_percentile_in_market
 FROM customer
-ORDER BY lifetime_revenue DESC;
+ORDER BY lifetime_revenue DESC, customer_key;

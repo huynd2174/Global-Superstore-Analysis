@@ -8,6 +8,24 @@ End-to-end analytics on 51,802 order lines (2012-2015) from the Global Superstor
 
 The retailer grew revenue by **23.9% a year** (from $2.26M in 2012 to $4.30M in 2015) but its profit margin never left the 11-12% band: growth came from volume, not better economics. The analysis traces most of the lost margin to one controllable lever, **deep discounting**: order lines discounted above 30% are 20% of all lines but cause **88%** of the $0.92M given away on loss-making lines. Customer retention is the second gap: **70%** of customer accounts ordered only once in four years. A transparent seasonal model forecasts monthly revenue with **11.9% WAPE** on a held-out year.
 
+## Built on the Original Power BI Project
+
+This repository started as a Power BI course project (May 2025): one `.pbix` report and a Vietnamese write-up, with all ETL in Power Query and all logic in DAX. The upgrade keeps that model as the base. Its code is now extracted into [`powerbi/original_model/`](powerbi/original_model/) (7 Power Query queries, 46 DAX measures, the `CustomerSegment` column) and ported to Python in [`original_model.py`](src/superstore/original_model.py), which reproduces 100% of the values stored in the `.pbix` (brand, colour, price tier, discount columns, customer segment, calendar). Everything else extends it.
+
+| Original project (Power BI) | Upgrade |
+|---|---|
+| Power Query loads the Excel file; dates and labels used as typed | `clean()` fixes the errors the original load kept: 128 negative shipping durations (down to -320 days) from day/month swaps, labels in up to 845 casings, numbers stored as text, duplicates, corrupted cells. Totals move by <0.03% |
+| Star schema: FactSales + DimCustomer, DimProduct, DimGeography, DimShipMode, DimOrderPriority, DimDateFull | same tables, keys and ETL columns, rebuilt from the cleaned data (`star_schema.py`) with integrity checks; adds `DimCustomer[Customer Key]` |
+| `Late Shipment Rate %` (0.21%) | all 109 "late" lines were date errors; after cleaning the rate is 0%, so the KPI is dropped and replaced by shipping cost analysis |
+| `Total Customers` = 17,414 Customer IDs | US IDs carry a regional digit; 15,707 real customer accounts (793 in the US) |
+| `CustomerSegment` DAX rule with fixed thresholds (1 Champion out of 17,414) | ported and compared with quintile-based RFM and K-Means (notebook 12.2) |
+| DAX time intelligence: Sales SPLY, YoY, YTD | the same in SQL (window functions, MoM/YoY, running totals), plus a backtested forecast |
+| Discount pages: revenue and margin by discount level | discount bands within each sub-category, break-even point, fixed-effects regression |
+| Insights: Tables lose money, Q4 peak, cut discounts above 30%, Consumer is the largest segment | each re-tested with numbers in the notebook (Tables: -$64K; Q4 = 34%; >30% discount = 88% of losses) |
+| – | cohort retention, ABC, basket analysis, tests, CI, Kaggle notebook |
+
+Detail and the refresh steps for the `.pbix`: [`docs/powerbi_guide.md`](docs/powerbi_guide.md). Reconciliation numbers: `reports/metrics/original_vs_upgraded.json`.
+
 ## Business Problem
 
 Leadership wants to know whether growth is profitable and repeatable. The project answers nine questions:
@@ -64,7 +82,7 @@ flowchart LR
     C --> E[DuckDB<br/>10 SQL files]
     C --> F[RFM + K-Means<br/>cohorts, ABC, basket]
     C --> G[Forecast<br/>rolling-origin backtest]
-    C --> H[Star schema<br/>Power BI CSVs]
+    C --> H[Original Power BI model<br/>ported to Python, CSVs]
     D & E & F & G --> I[outputs/: figures, tables,<br/>key_metrics.json]
     H --> J[Power BI dashboard]
 ```
@@ -152,7 +170,7 @@ Each recommendation is backed by a result above; the notebook lists the assumpti
 
 ## Power BI
 
-The original Power BI report (8 pages, ~100 visuals: overview, product, shipment and customer analysis) is kept in [`powerbi/`](powerbi/) with its Vietnamese write-up in [`docs/powerbi_report_vi.md`](docs/powerbi_report_vi.md). The notebook now also exports a **star schema** (FactSales + 5 dimensions, referential integrity checked) to `outputs/powerbi/`. Relationships, DAX measures and KPI definitions are documented in [`docs/powerbi_guide.md`](docs/powerbi_guide.md). Power BI is not required to run the analysis.
+The original Power BI report (8 pages, ~100 visuals: overview, product, shipment and customer analysis) is kept in [`powerbi/`](powerbi/) with its Vietnamese write-up in [`docs/powerbi_report_vi.md`](docs/powerbi_report_vi.md). Its Power Query and DAX code is in [`powerbi/original_model/`](powerbi/original_model/) (re-extract with `python scripts/extract_pbix_model.py`, which needs `pip install pbixray`). The notebook rebuilds the same seven tables from the cleaned data and exports them to `outputs/powerbi/`, so the report can be refreshed without changing its measures. See [`docs/powerbi_guide.md`](docs/powerbi_guide.md). Power BI is not required to run the analysis.
 
 ## Repository Structure
 
@@ -167,12 +185,15 @@ The original Power BI report (8 pages, ~100 visuals: overview, product, shipment
 ├── notebooks/00_complete_analysis.ipynb      # self-contained, Kaggle-ready, executed
 ├── src/superstore/                            # tested helper modules (copied into the notebook)
 │   ├── paths.py  cleaning.py  features.py  sql_runner.py
-│   ├── segmentation.py  advanced.py  forecasting.py  star_schema.py  viz.py
+│   ├── segmentation.py  advanced.py  forecasting.py  viz.py
+│   ├── original_model.py                      # port of the original Power Query + DAX
+│   └── star_schema.py                         # original model rebuilt from cleaned data
 ├── sql/                                       # 10 reusable DuckDB queries
 ├── scripts/
 │   ├── build_notebook.py  notebook_content.py # assemble the notebook from src/ and sql/
-│   └── run_notebook.py                        # execute it from a clean kernel
-├── tests/                                     # 56 pytest tests
+│   ├── run_notebook.py                        # execute it from a clean kernel
+│   └── extract_pbix_model.py                  # extract and check the original .pbix code
+├── tests/                                     # 66 pytest tests
 ├── reports/
 │   ├── figures/          # 17 PNG charts
 │   ├── metrics/          # key_metrics.json, SQL results, model tables
@@ -182,7 +203,9 @@ The original Power BI report (8 pages, ~100 visuals: overview, product, shipment
 │   ├── methodology.md  data_dictionary.md  kaggle_guide.md  powerbi_guide.md
 │   ├── interview_guide_vi.md                 # Vietnamese interview preparation
 │   └── powerbi_report_vi.md                  # original Power BI write-up
-├── powerbi/22024528_NguyenDucHuy_GK.pbix
+├── powerbi/
+│   ├── 22024528_NguyenDucHuy_GK.pbix          # original report
+│   └── original_model/                        # its Power Query (.pq) and DAX, extracted
 └── .github/workflows/ci.yml
 ```
 
@@ -203,7 +226,7 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 python scripts/run_notebook.py            # full data, ~20 s; or open the notebook and Run All
 python scripts/run_notebook.py --quick    # 5,000-row sample, writes to outputs/
-pytest -q                                 # 56 tests
+pytest -q                                 # 66 tests
 ```
 
 After editing anything in `src/superstore/` or `sql/`, run `python scripts/build_notebook.py` to refresh the notebook copy (a test fails otherwise).
@@ -215,7 +238,7 @@ After editing anything in `src/superstore/` or `sql/`, run `python scripts/build
 * Discount findings are observational; fixed effects reduce but do not remove confounding.
 * No cost-of-goods, inventory, marketing or promised-delivery data.
 * 48 monthly observations limit forecasting complexity and the reliability of the 80% range.
-* The original report quotes 25,273 orders; the cleaned data has 25,728 distinct Order IDs (the original Power Query steps are inside the .pbix and could not be re-run here).
+* The original model's base query `SalesData` (Excel import) is not stored in the .pbix, so its exact cleaning steps are unknown; the reconciliation compares the data it loaded. The original README's "25,273 orders" is likely a typo: the model holds 25,723.
 
 ## Future Improvements
 

@@ -1,0 +1,25 @@
+let
+    StartDate = #date(2012, 1, 1), 
+    EndDate = #date(2016, 2, 1),   
+    NumberOfDays = Duration.Days(EndDate - StartDate) + 1, 
+    DateList = List.Dates(StartDate, NumberOfDays, #duration(1, 0, 0, 0)),
+    TableFromList = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}),
+    ChangeType = Table.TransformColumnTypes(TableFromList, {{"Date", type date}}) ,
+    #"Added Custom1" = Table.AddColumn(ChangeType, "DateKey", each Date.Year([Date]) * 10000 + Date.Month([Date]) * 100 + Date.Day([Date])),
+    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Added Custom1", {{"Date", type date}}, "en-GB"),
+    #"Removed Duplicates" = Table.Distinct(#"Changed Type with Locale", {"Date"}),
+    #"Inserted Year" = Table.AddColumn(#"Removed Duplicates", "Year", each Date.Year([Date]), Int64.Type),
+    #"Inserted Month" = Table.AddColumn(#"Inserted Year", "Month", each Date.Month([Date]), Int64.Type),
+    #"Renamed Columns1" = Table.RenameColumns(#"Inserted Month",{{"Month", "MonthNumber"}}),
+    #"Inserted Quarter" = Table.AddColumn(#"Renamed Columns1", "Quarter", each Date.QuarterOfYear([Date]), Int64.Type),
+    #"Inserted Month Name" = Table.AddColumn(#"Inserted Quarter", "Month Name", each Date.MonthName([Date]), type text),
+    #"Inserted Day Name" = Table.AddColumn(#"Inserted Month Name", "Day Name", each Date.DayOfWeekName([Date]), type text),
+    #"Inserted Day" = Table.AddColumn(#"Inserted Day Name", "Day", each Date.Day([Date]), Int64.Type),
+    #"Renamed Columns2" = Table.RenameColumns(#"Inserted Day",{{"Day", "DayOfMonth"}}),
+    #"Inserted Merged Column" = Table.AddColumn(#"Renamed Columns2", "MonthWithYear", each Text.Combine({Text.From([MonthNumber], "en-US"), "/", Text.From([Year], "en-US")}), type text),
+    #"Inserted Day of Week" = Table.AddColumn(#"Inserted Merged Column", "Day of Week", each Date.DayOfWeek([Date]), Int64.Type),
+    #"Added Custom2" = Table.AddColumn(#"Inserted Day of Week", "IsWeekend", each Date.DayOfWeek([Date], Day.Monday) >= 5),
+    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom2",{{"IsWeekend", type logical}}),
+    #"Sorted Rows" = Table.Sort(#"Changed Type",{{"Date", Order.Ascending}})
+in
+    #"Sorted Rows"

@@ -3,6 +3,9 @@
 ## [2.0.0] - 2026-12-16 - Python/SQL analytics upgrade
 
 ### Added
+- `powerbi/original_model/`: the original report's Power Query (7 queries), DAX measures (46) and `CustomerSegment` column, extracted from the .pbix by `scripts/extract_pbix_model.py`.
+- `src/superstore/original_model.py`: Python port of that model (same tables, keys, columns, thresholds); 100% parity with the data stored in the .pbix (`reports/metrics/original_model_parity.json`).
+- Notebook 8.1 reconciles the original ETL with the cleaned data; 12.2 compares the original customer segments with RFM and K-Means.
 - `notebooks/00_complete_analysis.ipynb`: self-contained, Kaggle-ready notebook (19 sections) that runs end to end with Run All, on the full workbook or a 5,000-row sample (`QUICK_RUN`).
 - `src/superstore/`: tested modules for loading, cleaning with an audit log, feature engineering, DuckDB SQL, RFM and K-Means segmentation, cohort/ABC/discount/basket analysis, forecasting and the Power BI star schema.
 - `sql/`: 10 reusable DuckDB queries (CTEs, window functions, running totals, moving averages, MoM/YoY growth, CLV, cohort retention).
@@ -14,6 +17,7 @@
 - 17 report figures in `reports/figures/` and metric tables in `reports/metrics/`.
 
 ### Changed
+- `star_schema.py` now rebuilds the original model's seven tables (original names and columns) from the cleaned data instead of a new schema; adds `DimCustomer[Customer Key]` and a negative-duration check.
 - README rewritten in English around the business questions and verified results. The original Vietnamese Power BI write-up moved to `docs/powerbi_report_vi.md`.
 - Raw workbook moved to `data/raw/`, Power BI file moved to `powerbi/` (history preserved with `git mv`).
 
