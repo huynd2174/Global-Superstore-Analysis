@@ -20,7 +20,7 @@ Audit date: 2026-12-16. Scores are a self-assessment made with the rubric reques
 
 ## 2. What changed
 
-See `CHANGELOG.md`. In short: a tested Python/SQL pipeline, a self-contained 19-section notebook, 11 SQL files, segmentation, retention, discount and forecasting analyses, the original Power Query/DAX model extracted and ported to Python with 100% parity on the stored data, then rebuilt from cleaned data as a validated star schema, 69 tests, CI and English documentation. The Power BI file and its Vietnamese write-up are kept.
+See `CHANGELOG.md`. In short: a tested Python/SQL pipeline, a self-contained 19-section notebook, 11 SQL files, segmentation, retention, discount and forecasting analyses, the original Power Query/DAX model extracted and ported to Python with 100% parity on the stored data, then rebuilt from cleaned data as a validated star schema, 81 tests, CI and English documentation. The Power BI file and its Vietnamese write-up are kept.
 
 ## 3. Scores
 
@@ -41,8 +41,8 @@ See `CHANGELOG.md`. In short: a tested Python/SQL pipeline, a self-contained 19-
 |---|---|
 | `notebooks/00_complete_analysis.ipynb`, full dataset | Tested locally with full dataset (clean kernel, nbclient) |
 | Same notebook, 5,000-row sample | Tested locally with sample data |
-| Unit and integration tests | 69 passed locally (`pytest -q`) |
-| Compatibility | Tested locally with full dataset on two stacks: Python 3.13 with pandas 3.1 / scikit-learn 1.10 / DuckDB 2.0 / statsmodels 0.15, and pandas 2.2 / scikit-learn 1.5 / DuckDB 1.1 / statsmodels 0.14 / SciPy 1.14 (closer to Kaggle's image). All 56 tests passed (before the original-model port; 69 now on the main stack) and `key_metrics.json` is identical on both |
+| Unit and integration tests | 81 passed locally (`pytest -q`) |
+| Compatibility | Tested locally with full dataset on two stacks: Python 3.13 with pandas 3.1 / scikit-learn 1.10 / DuckDB 2.0 / statsmodels 0.15, and pandas 2.2 / scikit-learn 1.5 / DuckDB 1.1 / statsmodels 0.14 / SciPy 1.14 (closer to Kaggle's image). All 56 tests passed (before the original-model port; 81 now on the main stack) and `key_metrics.json` is identical on both |
 | Kaggle | Current notebook tested on Kaggle: private Save & Run All in 83.9 s (previous version: 88.8 s), CPU, latest container image (Python 3.13), 16 Dec 2026; logged metrics identical to the local run |
 | GitHub Actions workflow | Static validation only until the branch is pushed |
 

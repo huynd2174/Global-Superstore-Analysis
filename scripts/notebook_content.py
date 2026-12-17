@@ -16,7 +16,7 @@ CELLS = [
 This notebook upgrades an earlier **Power BI course project** on the same data (`powerbi/22024528_NguyenDucHuy_GK.pbix`). The original report's Power Query ETL, DAX measures and customer-segment rule were extracted from the `.pbix` and ported to Python (`original_model.py`, 100% parity with the values stored in the report); everything below starts from that model and extends it. In one Run All it:
 
 1. repairs a deliberately corrupted sales extract, documents every fix and reconciles the result with the original Power BI model (8.1),
-2. explores revenue, profit, discounts, customers, products and shipping, and re-tests the original report's insights (10.1),
+2. explores revenue, profit, discounts, customers, products and shipping, and re-tests the original report's insights (10.11),
 3. answers the business questions in **SQL (DuckDB)** with CTEs and window functions, including the original customer DAX measures (11),
 4. segments customers with **RFM** rules and **K-Means**, and compares both with the original DAX segments (12.2),
 5. runs cohort retention, Pareto/ABC, discount sensitivity and market basket analysis,
@@ -520,7 +520,7 @@ METRICS["countries"] = {"loss_making_countries": int(is_loss.sum()),
 **What we found.** All 12 largest countries are profitable. 31 smaller countries lose money overall (9% of revenue); the largest losses are Turkey (-$98K on $109K of sales), Nigeria (-$81K) and the Netherlands (-$41K). The difference is striking: loss-making countries give an average discount of 49%, profitable countries 1.4% (simple average of country means). In this dataset discount policy is set largely at country level, so the geographic view and the discount finding are the same story. **What next:** country-level discount rules (Recommendation 2) target the problem directly.
 """),
 ("md", r"""
-### 10.1 Re-testing the original report's insights
+### 10.11 Re-testing the original report's insights
 
 **What:** the original Power BI write-up (`docs/powerbi_report_vi.md`) states 16 checkable insights. Each is recomputed here on the cleaned data, per customer account where customers are counted.
 """),
@@ -535,7 +535,7 @@ METRICS["original_claims"] = {"tested": int(len(claims)), "hold": int((claims["H
 **What we found.** 12 of 16 statements hold, including the headline ones: the segment and category mix, Furniture's 6.9% margin, the Tables loss (-$64K), Copiers and Phones as profit leaders, the Q4 peak, the weak Sunday/Monday order days and the brand ranking (Hon, Canon, Cisco, Hewlett). Four do not hold on this data. White products sell $0.41M, not ~$0.55M. There is no "Central" region outside the US, and within the US the Western US earns most. Furniture discounts are almost identical across segments (Consumer is marginally highest, not Corporate). Orders per customer account are also almost identical across segments (Consumer 1.64, Corporate 1.64, Home Office 1.62), so "Corporate buys most often" is not supported. Everything else from the original report is kept and extended below.
 """),
 ("md", r"""
-### 10.2 Product attributes from the original model: price tier, brand, colour
+### 10.12 Product attributes from the original model: price tier, brand, colour
 
 **What:** the original Power Query step derived `Product Price Tier` (average selling price <= $50 Low, <= $200 Medium, else High), `Brand` and `Color` from the product name, and the Product page charted revenue by brand and colour. Here the same attributes are joined to the cleaned lines and judged on **profit**, not only revenue. The original `Brand` keeps only 22 listed brands; its intermediate step, the first word of the product name, is kept as `BrandFromName` so every product has a maker.
 """),
@@ -585,6 +585,111 @@ savefig(fig, "18_top_brands")
 """),
 ("md", r"""
 **What we found.** The original brand and colour charts describe a minority of the business: the 22 listed brands cover 46% of revenue and parsed colours only 18%, so "revenue by colour" is not a sound basis for decisions. Taking the first word of the name for every product fixes the coverage. The largest brand, Hon (chairs and furniture, $0.49M), earns only 7.4%, while Canon earns 20.4%. On profit, **low-price items earn the best margin** (14.9% vs 10.7-11.0% for Medium and High tiers), and the four brands above $100K of revenue that lose money (Barricks, Bevis, Lesro, Chromcraft) are almost entirely **tables sold at ~30% average discount**. This ties the original report's "Tables lose money" insight to specific suppliers and to the discount finding in section 12.5.
+"""),
+("md", r"""
+### 10.13 The original Power BI report, rebuilt page by page
+
+**What:** every analysis the original report ran is re-run here, in full, on the cleaned data. First all scalar DAX measures of the `.pbix` (46 measures, evaluated per year and for all years, with `Customer ID` as in the original). Then the data behind every visual on the six pages described in the original write-up: Overview, Product, Customer, Geographic, Discount and Operations. The port is checked against the original: the Tables `ASPTD` (Average Sales per Transaction Day) computed from the model data stored in the `.pbix` is $1,309.76, the exact value quoted in the original write-up.
+
+For the customer measures whose DAX returns something other than its name under a year filter (section 11, SQL 11), both values are shown: `(original DAX)` and `(fixed)`.
+"""),
+("code", r"""
+orig_lines = sales_lines(orig_model)
+measures = measures_by_year(orig_model)
+display(measures.round(4))
+save_table(measures.reset_index(names="measure"), "original_measures_by_year")
+METRICS["original_measures_all_years"] = {k: (None if pd.isna(v) else float(v))
+                                          for k, v in measures["All years"].items()}
+"""),
+("code", r"""
+pages = report_pages(orig_model)
+for page, visuals in pages.items():
+    display(Markdown(f"#### Original page: {page}"))
+    for visual, table in visuals.items():
+        display(Markdown(f"**{visual}**"))
+        display(table.round(4))
+        slug = (page + "_" + visual).lower()
+        slug = "".join(ch if ch.isalnum() else "_" for ch in slug).strip("_")
+        save_table(table.reset_index(), f"original_page_{slug}")
+METRICS["original_pages"] = {page: list(visuals) for page, visuals in pages.items()}
+"""),
+("code", r"""
+ov = pages["Overview"]["Revenue and profit by year-quarter"]
+fig, axes = plt.subplots(2, 1, figsize=(10, 6.5), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
+x = np.arange(len(ov))
+axes[0].bar(x - 0.2, ov["Sales"], width=0.4, color=PALETTE[0], label="Revenue")
+axes[0].bar(x + 0.2, ov["Profit"], width=0.4, color=PALETTE[1], label="Profit")
+money_axis(axes[0]); axes[0].legend(loc="upper left", frameon=False)
+axes[0].set_title("Original Overview page: revenue, profit and margin by year-quarter")
+subtitle(axes[0], "Same visual as the original report, split into two panels instead of a dual axis")
+axes[1].plot(x, ov["Profit Margin %"], color=PALETTE[2], marker="o", lw=2)
+percent_axis(axes[1], decimals=0); axes[1].set_ylabel("Profit margin")
+axes[1].set_xticks(x); axes[1].set_xticklabels(ov.index, rotation=60, fontsize=8)
+savefig(fig, "19_original_overview_quarters")
+
+prod_lines = pages["Product"]["Profit treemap by product line"].sort_values("Profit")
+cust_hist = pages["Customer"]["Customers by average order value (histogram)"]
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+axes[0].barh(prod_lines.index, prod_lines["Profit"], color=[RED if v < 0 else BLUE for v in prod_lines["Profit"]])
+money_axis(axes[0], "x"); axes[0].grid(axis="y", visible=False)
+axes[0].set_title("Original Product page: profit by product line")
+axes[1].bar(cust_hist["bin_from"], cust_hist["customers"], width=np.diff(cust_hist[["bin_from", "bin_to"]], axis=1).ravel() * 0.9,
+            align="edge", color=PALETTE[0])
+axes[1].xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"${v:,.0f}")); axes[1].set_xlabel("Average order value per Customer ID (top 1% capped)")
+axes[1].set_ylabel("Customers")
+axes[1].set_title("Original Customer page: average order value")
+savefig(fig, "20_original_product_customer")
+
+lvl = pages["Discount"]["Revenue by discount level"].join(pages["Discount"]["Profit margin by discount level"])
+dow = pages["Operations"]["Orders by day of week"].reindex(
+    ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
+fig, axes = plt.subplots(1, 3, figsize=(14, 4.2))
+axes[0].bar(lvl.index.astype(str), lvl["Sales"], color=PALETTE[0])
+money_axis(axes[0]); axes[0].set_xlabel("Discount level (%)"); axes[0].tick_params(axis="x", labelsize=7, rotation=90)
+axes[0].set_title("Original Discount page:\nrevenue by discount level")
+axes[1].bar(lvl.index.astype(str), lvl["Profit Margin %"], color=[RED if v < 0 else BLUE for v in lvl["Profit Margin %"]])
+percent_axis(axes[1]); axes[1].set_xlabel("Discount level (%)"); axes[1].tick_params(axis="x", labelsize=7, rotation=90)
+axes[1].set_title("Original Discount page:\nprofit margin by discount level")
+axes[2].bar(dow.index.str[:3], dow["share"], color=PALETTE[0])
+percent_axis(axes[2]); axes[2].set_title("Original Operations page:\norders by day of week")
+savefig(fig, "21_original_discount_operations")
+"""),
+("md", r"""
+**What we found.** Every page of the original report runs end to end on the cleaned data. The headline numbers match the original KPI cards ($12.64M revenue, $1.47M profit, 11.6% margin) and the original `ASPTD` for Tables is reproduced to the cent. What changes after cleaning: the Operations page's late-shipment rate drops from 0.21% to 0% (it measured date errors), Monday has only 1.9% of orders (the original write-up grouped it with Sunday's 9.1%), and the customer-measure fixes of section 11 apply. The original's combined revenue/profit/margin chart used two y-axes; here it is split into two panels so each scale reads on its own.
+"""),
+("md", r"""
+### 10.14 Why does quarterly margin move? (open question in the original report)
+
+**What:** the original write-up noted that margin "fluctuates strongly by quarter and does not track revenue", and suggested product mix, promotions or variable costs as possible causes without testing them. Here each quarter's gap to the 2012-2015 margin is split exactly into a **mix effect** (selling more of high- or low-margin product lines) and a **rate effect** (earning more or less within the same lines), and compared with the quarter's effective discount.
+"""),
+("code", r"""
+drivers = margin_drivers(orig_lines)
+display(drivers.round(4))
+save_table(drivers.reset_index(), "quarterly_margin_drivers")
+corr_rev = float(drivers["margin"].corr(drivers["revenue"]))
+corr_disc = float(drivers["margin"].corr(drivers["effective_discount"]))
+METRICS["quarterly_margin"] = {
+    "min": float(drivers["margin"].min()), "max": float(drivers["margin"].max()),
+    "corr_with_revenue": corr_rev, "corr_with_effective_discount": corr_disc,
+    "mean_abs_mix_effect": float(drivers["mix_effect"].abs().mean()),
+    "mean_abs_rate_effect": float(drivers["rate_effect"].abs().mean()),
+}
+print(METRICS["quarterly_margin"])
+
+fig, ax = plt.subplots(figsize=(10, 4.2))
+x = np.arange(len(drivers))
+ax.bar(x - 0.2, drivers["mix_effect"], width=0.4, color=PALETTE[0], label="Mix effect")
+ax.bar(x + 0.2, drivers["rate_effect"], width=0.4, color=PALETTE[1], label="Rate effect (within product line)")
+ax.axhline(0, color=TEXT, lw=0.8)
+ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v * 100:+.1f} pp"))
+ax.set_xticks(x); ax.set_xticklabels(drivers.index, rotation=60, fontsize=8)
+ax.legend(frameon=False, loc="upper left")
+ax.set_title("Quarterly margin gap to the 2012-2015 average, split into mix and rate")
+subtitle(ax, f"Rate dominates; quarterly margin vs effective discount r = {corr_disc:.2f}, vs revenue r = {corr_rev:.2f}")
+savefig(fig, "22_quarterly_margin_drivers")
+"""),
+("md", r"""
+**What we found.** The original observation holds: quarterly margin ranges from 10.2% to 13.1% and is barely related to revenue (r = 0.20). The test settles the open question. Product mix explains little (average 0.3 percentage points per quarter); almost all of the movement is the **rate effect** (0.9 points), i.e. how much each product line earns in that quarter, and it moves with discounting: quarters with a higher effective discount have lower margins (r = -0.70 over 16 quarters). Of the original's three candidate causes, promotions are supported, mix is not, and variable costs cannot be tested (no cost data). This is an association across 16 quarters, not a causal estimate.
 """),
 # =============================================================== 11 SQL
 ("md", r"""

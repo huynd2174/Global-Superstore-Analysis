@@ -229,6 +229,96 @@
     },
     "loss_brand_avg_discount": 0.303077
   },
+  "original_measures_all_years": {
+    "Revenue": 12642501.83878,
+    "Total Profit": 1467528.851458,
+    "Total Costs": 11174972.987322,
+    "Profit Margin %": 0.116079,
+    "Total Shipping Cost": 1358085.6754,
+    "Total Original Sales": 15006465.64,
+    "Total Discount Amount": 2363963.80122,
+    "Total Orders": 25728.0,
+    "Total Quantity Sold": 178305.0,
+    "Average Quantity per Order": 6.930387,
+    "Total Customers": 17415.0,
+    "Average Sales per Order": 491.390774,
+    "Average Sales per Customer": 725.954742,
+    "Profit per Order": 57.040145,
+    "Profit per Customers": 84.268094,
+    "Average Shipping Duration Days": 3.96937,
+    "Total Late Shipments": 0.0,
+    "Late Shipment Rate %": 0.0,
+    "Average Sales per Transaction Day": 8840.910377,
+    "Sales of Top 5 Products": 370037.9917,
+    "Profit of Top 5 Products": 81945.6036,
+    "New Customers Count (original DAX)": 17415.0,
+    "Sales from New Customers (original DAX)": 12642501.83878,
+    "Profit from New Customers (original DAX)": 1467528.851458,
+    "Retained Customers Count (original DAX)": 0.0,
+    "New Customers Count (fixed)": 17415.0,
+    "Sales from New Customers (fixed)": 12642501.83878,
+    "Profit from New Customers (fixed)": 1467528.851458,
+    "Returning Customers (fixed)": 0.0,
+    "Sales SPLY": null,
+    "Sales YoY Growth %": null,
+    "Profit SPLY": null,
+    "Profit YoY Growth %": null,
+    "Sales YTD (at year end)": null,
+    "Current Year Profit": null,
+    "Previous Year Profit": null,
+    "Overall Total Sales - All Time": 12642501.83878
+  },
+  "original_pages": {
+    "Overview": [
+      "KPI cards",
+      "Revenue and profit by year-quarter",
+      "Revenue by segment",
+      "Revenue by category",
+      "Revenue by country (top 10)",
+      "Revenue by product line"
+    ],
+    "Product": [
+      "Category matrix",
+      "Sub-category matrix",
+      "Product matrix (top 20 by sales)",
+      "Profit by product line - top performers",
+      "Profit by product line - bottom performers",
+      "Profit treemap by product line",
+      "Revenue by colour",
+      "Revenue by brand"
+    ],
+    "Customer": [
+      "Sales and profit by segment",
+      "Top 10 customers by profit",
+      "Customers by average order value (histogram)",
+      "Purchase frequency by segment"
+    ],
+    "Geographic": [
+      "Revenue and margin by country (map)",
+      "Revenue by market",
+      "Profit by region",
+      "Country detail table (top 15)"
+    ],
+    "Discount": [
+      "Revenue and discount amount by category",
+      "Revenue by discount level",
+      "Profit margin by discount level",
+      "Average discount by category and segment (heatmap)"
+    ],
+    "Operations": [
+      "Orders and average sales per order by year-quarter",
+      "Orders by day of week",
+      "Shipping detail by ship mode"
+    ]
+  },
+  "quarterly_margin": {
+    "min": 0.10163,
+    "max": 0.131181,
+    "corr_with_revenue": 0.197693,
+    "corr_with_effective_discount": -0.703395,
+    "mean_abs_mix_effect": 0.002935,
+    "mean_abs_rate_effect": 0.008626
+  },
   "retention": {
     "year1_retention_by_cohort": {
       "2012": 0.2437,
@@ -414,6 +504,6 @@
   "run": {
     "quick_run": false,
     "data_file": "global_superstore_2016_with_errors.xlsx",
-    "runtime_seconds": 22.7
+    "runtime_seconds": 36.3
   }
 }

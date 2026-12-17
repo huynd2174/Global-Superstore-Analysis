@@ -20,11 +20,14 @@ This repository started as a Power BI course project (May 2025): one `.pbix` rep
 | `Total Customers` = 17,414 Customer IDs | US IDs carry a regional digit; 15,707 real customer accounts (793 in the US) |
 | `CustomerSegment` DAX rule with fixed thresholds (1 Champion out of 17,414) | ported and compared with quintile-based RFM and K-Means (notebook 12.2) |
 | DAX time intelligence: Sales SPLY, YoY, YTD | the same in SQL (window functions, MoM/YoY, running totals), plus a backtested forecast |
+| Overview insight: margin fluctuates by quarter (causes not tested) | tested in notebook 10.14: product mix explains little; margin moves with the effective discount (r = -0.70) |
 | Discount pages: revenue and margin by discount level | discount bands within each sub-category, break-even point, fixed-effects regression |
 | 16 checkable insights in the write-up (segment and category mix, Tables loss, Q4 peak, Copiers/Phones, weak Sunday/Monday, brands, colours, ...) | each re-tested in notebook 10.1: 12 hold; 4 do not ("Central region earns most", "Furniture/Corporate gets the deepest discount", "Corporate buys most often", "White ~$0.55M") |
-| Product page: revenue by Brand, Color, Price Tier (parsed in Power Query) | same parsing, judged on profit (notebook 10.2): the 22 listed brands cover only 46% of revenue and colours 18%; first-word brand covers 100%. Low-price items earn the best margin (14.9%); four table makers lose money at ~30% average discount |
+| Product page: revenue by Brand, Color, Price Tier (parsed in Power Query) | same parsing, judged on profit (notebook 10.12): the 22 listed brands cover only 46% of revenue and colours 18%; first-word brand covers 100%. Low-price items earn the best margin (14.9%); four table makers lose money at ~30% average discount |
 | DAX `New Customers Count`, `Retained Customers Count` | rebuilt in SQL (`sql/11`). Under a year filter the original measures return all active customers as "new" (7,014 in 2015 vs 4,206 really new) and non-buyers as "retained" (8,693 vs 2,808 returning), because `FirstOrderDate` keeps the date filter; corrected DAX in the Power BI guide |
 | – | cohort retention, ABC, basket analysis, tests, CI, Kaggle notebook |
+
+**Full coverage:** every step of the original runs in the notebook: all 46 DAX measures by year, and the data behind every visual on the six original pages (section 10.13). Step-by-step map: [`docs/original_coverage.md`](docs/original_coverage.md).
 
 Detail and the refresh steps for the `.pbix`: [`docs/powerbi_guide.md`](docs/powerbi_guide.md). Reconciliation numbers: `reports/metrics/original_vs_upgraded.json`.
 
@@ -115,7 +118,7 @@ Details and the reasoning behind each choice are in [`docs/methodology.md`](docs
 | ![Clusters](reports/figures/13_kmeans_pca.png) | ![RFM vs K-Means](reports/figures/14_rfm_vs_kmeans.png) |
 | ![Quarterly cohorts](reports/figures/15_cohort_retention_quarterly.png) | ![Pareto](reports/figures/08_pareto.png) |
 
-All 18 figures are in [`reports/figures/`](reports/figures/).
+All 22 figures are in [`reports/figures/`](reports/figures/).
 
 ## SQL Analysis
 
@@ -189,21 +192,23 @@ The original Power BI report (8 pages, ~100 visuals: overview, product, shipment
 │   ├── paths.py  cleaning.py  features.py  sql_runner.py
 │   ├── segmentation.py  advanced.py  forecasting.py  viz.py
 │   ├── original_model.py                      # port of the original Power Query + DAX
+│   ├── original_report.py                     # original measures and report pages, recomputed
 │   └── star_schema.py                         # original model rebuilt from cleaned data
 ├── sql/                                       # 11 reusable DuckDB queries
 ├── scripts/
 │   ├── build_notebook.py  notebook_content.py # assemble the notebook from src/ and sql/
 │   ├── run_notebook.py                        # execute it from a clean kernel
 │   └── extract_pbix_model.py                  # extract and check the original .pbix code
-├── tests/                                     # 69 pytest tests
+├── tests/                                     # 81 pytest tests
 ├── reports/
-│   ├── figures/          # 18 PNG charts
+│   ├── figures/          # 22 PNG charts
 │   ├── metrics/          # key_metrics.json, SQL results, model tables
 │   ├── executive_summary.md
 │   └── audit_report.md   # before/after project assessment
 ├── docs/
 │   ├── methodology.md  data_dictionary.md  kaggle_guide.md  powerbi_guide.md
 │   ├── interview_guide_vi.md                 # Vietnamese interview preparation
+│   ├── original_coverage.md                  # every original step -> where it runs now
 │   └── powerbi_report_vi.md                  # original Power BI write-up
 ├── powerbi/
 │   ├── 22024528_NguyenDucHuy_GK.pbix          # original report
@@ -228,7 +233,7 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 python scripts/run_notebook.py            # full data, ~20 s; or open the notebook and Run All
 python scripts/run_notebook.py --quick    # 5,000-row sample, writes to outputs/
-pytest -q                                 # 69 tests
+pytest -q                                 # 81 tests
 ```
 
 After editing anything in `src/superstore/` or `sql/`, run `python scripts/build_notebook.py` to refresh the notebook copy (a test fails otherwise).

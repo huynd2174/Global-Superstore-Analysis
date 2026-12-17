@@ -26,7 +26,7 @@ Everything is written to `/kaggle/working/outputs/`:
 
 | Folder | Content |
 |---|---|
-| `figures/` | 18 PNG charts |
+| `figures/` | 22 PNG charts |
 | `tables/` | SQL results, RFM scores per customer, cluster profiles, model comparison, `key_metrics.json`, `data_quality.json` |
 | `powerbi/` | `FactSales.csv` and five dimension tables |
 
