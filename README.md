@@ -21,7 +21,8 @@ This repository started as a Power BI course project (May 2025): one `.pbix` rep
 | `CustomerSegment` DAX rule with fixed thresholds (1 Champion out of 17,414) | ported and compared with quintile-based RFM and K-Means (notebook 12.2) |
 | DAX time intelligence: Sales SPLY, YoY, YTD | the same in SQL (window functions, MoM/YoY, running totals), plus a backtested forecast |
 | Discount pages: revenue and margin by discount level | discount bands within each sub-category, break-even point, fixed-effects regression |
-| 14 checkable insights in the write-up (segment and category mix, Tables loss, Q4 peak, Copiers/Phones, weak Sunday/Monday, ...) | each re-tested in notebook 10.1: 11 hold; 3 do not ("Central region earns most", "Furniture/Corporate gets the deepest discount", "Corporate buys most often") |
+| 16 checkable insights in the write-up (segment and category mix, Tables loss, Q4 peak, Copiers/Phones, weak Sunday/Monday, brands, colours, ...) | each re-tested in notebook 10.1: 12 hold; 4 do not ("Central region earns most", "Furniture/Corporate gets the deepest discount", "Corporate buys most often", "White ~$0.55M") |
+| Product page: revenue by Brand, Color, Price Tier (parsed in Power Query) | same parsing, judged on profit (notebook 10.2): the 22 listed brands cover only 46% of revenue and colours 18%; first-word brand covers 100%. Low-price items earn the best margin (14.9%); four table makers lose money at ~30% average discount |
 | DAX `New Customers Count`, `Retained Customers Count` | rebuilt in SQL (`sql/11`). Under a year filter the original measures return all active customers as "new" (7,014 in 2015 vs 4,206 really new) and non-buyers as "retained" (8,693 vs 2,808 returning), because `FirstOrderDate` keeps the date filter; corrected DAX in the Power BI guide |
 | – | cohort retention, ABC, basket analysis, tests, CI, Kaggle notebook |
 
@@ -114,7 +115,7 @@ Details and the reasoning behind each choice are in [`docs/methodology.md`](docs
 | ![Clusters](reports/figures/13_kmeans_pca.png) | ![RFM vs K-Means](reports/figures/14_rfm_vs_kmeans.png) |
 | ![Quarterly cohorts](reports/figures/15_cohort_retention_quarterly.png) | ![Pareto](reports/figures/08_pareto.png) |
 
-All 17 figures are in [`reports/figures/`](reports/figures/).
+All 18 figures are in [`reports/figures/`](reports/figures/).
 
 ## SQL Analysis
 
@@ -194,9 +195,9 @@ The original Power BI report (8 pages, ~100 visuals: overview, product, shipment
 │   ├── build_notebook.py  notebook_content.py # assemble the notebook from src/ and sql/
 │   ├── run_notebook.py                        # execute it from a clean kernel
 │   └── extract_pbix_model.py                  # extract and check the original .pbix code
-├── tests/                                     # 68 pytest tests
+├── tests/                                     # 69 pytest tests
 ├── reports/
-│   ├── figures/          # 17 PNG charts
+│   ├── figures/          # 18 PNG charts
 │   ├── metrics/          # key_metrics.json, SQL results, model tables
 │   ├── executive_summary.md
 │   └── audit_report.md   # before/after project assessment
@@ -227,7 +228,7 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 python scripts/run_notebook.py            # full data, ~20 s; or open the notebook and Run All
 python scripts/run_notebook.py --quick    # 5,000-row sample, writes to outputs/
-pytest -q                                 # 68 tests
+pytest -q                                 # 69 tests
 ```
 
 After editing anything in `src/superstore/` or `sql/`, run `python scripts/build_notebook.py` to refresh the notebook copy (a test fails otherwise).

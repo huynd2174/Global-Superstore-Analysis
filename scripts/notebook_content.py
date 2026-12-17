@@ -522,7 +522,7 @@ METRICS["countries"] = {"loss_making_countries": int(is_loss.sum()),
 ("md", r"""
 ### 10.1 Re-testing the original report's insights
 
-**What:** the original Power BI write-up (`docs/powerbi_report_vi.md`) states 14 checkable insights. Each is recomputed here on the cleaned data, per customer account where customers are counted.
+**What:** the original Power BI write-up (`docs/powerbi_report_vi.md`) states 16 checkable insights. Each is recomputed here on the cleaned data, per customer account where customers are counted.
 """),
 ("code", r"""
 claims = retest_original_claims(df)
@@ -532,7 +532,59 @@ METRICS["original_claims"] = {"tested": int(len(claims)), "hold": int((claims["H
                               "do_not_hold": claims.loc[claims["Holds"] == "no", "Original statement"].tolist()}
 """),
 ("md", r"""
-**What we found.** 11 of 14 statements hold, including the headline ones: the segment and category mix, Furniture's 6.9% margin, the Tables loss (-$64K), Copiers and Phones as profit leaders, the Q4 peak and the weak Sunday/Monday order days. Three do not hold on this data. There is no "Central" region outside the US, and within the US the Western US earns most. Furniture discounts are almost identical across segments (Consumer is marginally highest, not Corporate). Orders per customer account are also almost identical across segments (Consumer 1.64, Corporate 1.64, Home Office 1.62), so "Corporate buys most often" is not supported. Everything else from the original report is kept and extended below.
+**What we found.** 12 of 16 statements hold, including the headline ones: the segment and category mix, Furniture's 6.9% margin, the Tables loss (-$64K), Copiers and Phones as profit leaders, the Q4 peak, the weak Sunday/Monday order days and the brand ranking (Hon, Canon, Cisco, Hewlett). Four do not hold on this data. White products sell $0.41M, not ~$0.55M. There is no "Central" region outside the US, and within the US the Western US earns most. Furniture discounts are almost identical across segments (Consumer is marginally highest, not Corporate). Orders per customer account are also almost identical across segments (Consumer 1.64, Corporate 1.64, Home Office 1.62), so "Corporate buys most often" is not supported. Everything else from the original report is kept and extended below.
+"""),
+("md", r"""
+### 10.2 Product attributes from the original model: price tier, brand, colour
+
+**What:** the original Power Query step derived `Product Price Tier` (average selling price <= $50 Low, <= $200 Medium, else High), `Brand` and `Color` from the product name, and the Product page charted revenue by brand and colour. Here the same attributes are joined to the cleaned lines and judged on **profit**, not only revenue. The original `Brand` keeps only 22 listed brands; its intermediate step, the first word of the product name, is kept as `BrandFromName` so every product has a maker.
+"""),
+("code", r"""
+dim_prod = dim_product(df)
+lines_attr = df.merge(dim_prod[["Product ID", "Product Price Tier", "Brand", "BrandFromName", "Color"]],
+                      on="Product ID", how="left")
+coverage = pd.Series({
+    "Original Brand (22 listed)": lines_attr.loc[lines_attr["Brand"].notna(), "Sales"].sum() / df["Sales"].sum(),
+    "Original Color": lines_attr.loc[lines_attr["Color"].notna(), "Sales"].sum() / df["Sales"].sum(),
+    "BrandFromName": 1.0,
+}, name="share of revenue covered")
+display(coverage.round(3).to_frame())
+
+def attr_table(col):
+    t = lines_attr.groupby(col).agg(revenue=("Sales", "sum"), profit=("Profit", "sum"),
+                                    avg_discount=("Discount", "mean"), lines=("Sales", "size"))
+    t["margin"] = t["profit"] / t["revenue"]
+    t["revenue_share"] = t["revenue"] / t["revenue"].sum()
+    return t.sort_values("revenue", ascending=False)
+
+tiers = attr_table("Product Price Tier").reindex(["Low", "Medium", "High"])
+brands = attr_table("BrandFromName")
+display(tiers.round(3))
+save_table(tiers.reset_index(), "price_tier_profitability")
+save_table(brands.reset_index(), "brand_profitability")
+
+big = brands[brands["revenue"] >= 100_000]
+loss_brands = big[big["profit"] < 0].sort_values("profit")
+display(loss_brands.round(3))
+METRICS["product_attributes"] = {
+    "brand_revenue_coverage_original": float(coverage.iloc[0]), "color_revenue_coverage_original": float(coverage.iloc[1]),
+    "margin_by_price_tier": tiers["margin"].round(4).to_dict(),
+    "loss_making_brands_over_100k": loss_brands["profit"].round(0).to_dict(),
+    "loss_brand_avg_discount": float(lines_attr[lines_attr["BrandFromName"].isin(loss_brands.index)]["Discount"].mean()),
+}
+
+top = big.head(15).sort_values("revenue")
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.barh(top.index, top["revenue"], color=[RED if m < 0 else BLUE for m in top["margin"]])
+for y, v, m in zip(top.index, top["revenue"], top["margin"]):
+    ax.text(v, y, f" margin {m:.1%}", va="center", fontsize=8.5, color=TEXT)
+money_axis(ax, "x"); ax.grid(axis="y", visible=False)
+ax.set_title("Top 15 brands by revenue (brand = first word of product name)")
+subtitle(ax, "Same parsing as the original Power Query step; margin labels at bar ends")
+savefig(fig, "18_top_brands")
+"""),
+("md", r"""
+**What we found.** The original brand and colour charts describe a minority of the business: the 22 listed brands cover 46% of revenue and parsed colours only 18%, so "revenue by colour" is not a sound basis for decisions. Taking the first word of the name for every product fixes the coverage. The largest brand, Hon (chairs and furniture, $0.49M), earns only 7.4%, while Canon earns 20.4%. On profit, **low-price items earn the best margin** (14.9% vs 10.7-11.0% for Medium and High tiers), and the four brands above $100K of revenue that lose money (Barricks, Bevis, Lesro, Chromcraft) are almost entirely **tables sold at ~30% average discount**. This ties the original report's "Tables lose money" insight to specific suppliers and to the discount finding in section 12.5.
 """),
 # =============================================================== 11 SQL
 ("md", r"""

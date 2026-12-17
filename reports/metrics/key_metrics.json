@@ -204,13 +204,30 @@
     }
   },
   "original_claims": {
-    "tested": 14,
-    "hold": 11,
+    "tested": 16,
+    "hold": 12,
     "do_not_hold": [
       "Central region has the highest profit, then East, West, South",
       "Furniture for Corporate has the highest average discount",
-      "Corporate customers buy most often"
+      "Corporate customers buy most often",
+      "Colours: Black ~$0.6M, Red close to Black, White ~$0.55M"
     ]
+  },
+  "product_attributes": {
+    "brand_revenue_coverage_original": 0.4598,
+    "color_revenue_coverage_original": 0.180456,
+    "margin_by_price_tier": {
+      "Low": 0.1489,
+      "Medium": 0.1069,
+      "High": 0.1099
+    },
+    "loss_making_brands_over_100k": {
+      "Bevis": -14802.0,
+      "Barricks": -13233.0,
+      "Lesro": -13098.0,
+      "Chromcraft": -9931.0
+    },
+    "loss_brand_avg_discount": 0.303077
   },
   "retention": {
     "year1_retention_by_cohort": {
@@ -397,6 +414,6 @@
   "run": {
     "quick_run": false,
     "data_file": "global_superstore_2016_with_errors.xlsx",
-    "runtime_seconds": 27.1
+    "runtime_seconds": 22.7
   }
 }

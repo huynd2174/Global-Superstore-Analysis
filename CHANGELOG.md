@@ -5,7 +5,8 @@
 ### Added
 - `powerbi/original_model/`: the original report's Power Query (7 queries), DAX measures (46) and `CustomerSegment` column, extracted from the .pbix by `scripts/extract_pbix_model.py`.
 - `src/superstore/original_model.py`: Python port of that model (same tables, keys, columns, thresholds); 100% parity with the data stored in the .pbix (`reports/metrics/original_model_parity.json`).
-- Notebook 10.1 re-tests the 14 checkable insights of the original write-up (11 hold, 3 do not).
+- Notebook 10.1 re-tests the 16 checkable insights of the original write-up (12 hold, 4 do not).
+- Notebook 10.2 analyses the original Power Query product attributes (price tier, brand, colour) on profit; `DimProduct[BrandFromName]` added.
 - Notebook 8.1 reconciles the original ETL with the cleaned data; 12.2 compares the original customer segments with RFM and K-Means.
 - `notebooks/00_complete_analysis.ipynb`: self-contained, Kaggle-ready notebook (19 sections) that runs end to end with Run All, on the full workbook or a 5,000-row sample (`QUICK_RUN`).
 - `src/superstore/`: tested modules for loading, cleaning with an audit log, feature engineering, DuckDB SQL, RFM and K-Means segmentation, cohort/ABC/discount/basket analysis, forecasting and the Power BI star schema.

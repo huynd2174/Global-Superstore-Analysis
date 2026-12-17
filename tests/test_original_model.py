@@ -19,6 +19,12 @@ def test_brand_and_color_follow_original_m_rules():
     assert om.color_from_name("Xerox 194") is None
 
 
+def test_brand_first_word_keeps_listed_brands():
+    assert om.brand_first_word("Hon Executive Chair, Black") == "Hon"
+    assert om.brand_first_word("Harbour Creations Table, Wood") == "Harbour Creations"
+    assert om.brand_first_word("Xerox 194") == "Xerox"
+
+
 def test_price_tier_thresholds():
     assert [om.price_tier(v) for v in (50, 50.01, 200, 200.01)] == ["Low", "Medium", "Medium", "High"]
     assert om.price_tier(float("nan")) == "Undefined"
@@ -81,5 +87,5 @@ def test_retest_original_claims_shape(clean_small):
     from superstore.features import add_features
     from superstore.cleaning import add_customer_key
     claims = om.retest_original_claims(add_features(add_customer_key(clean_small)))
-    assert len(claims) == 14
+    assert len(claims) == 16
     assert set(claims["Holds"]) <= {"yes", "no"}

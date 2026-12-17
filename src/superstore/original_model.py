@@ -91,6 +91,20 @@ def brand_from_name(name: str):
     return None
 
 
+def brand_first_word(name: str) -> str:
+    """The intermediate step of the original Brand rule: first word of the product name.
+
+    The M code computes this for every product, then keeps it only when it is one of
+    the 22 listed brands. Keeping the first word for all products gives every product
+    a maker name (e.g. "Xerox", "Eldon") instead of leaving most of them blank.
+    """
+    base = name.split(",", 1)[0].strip() if "," in name else name.strip()
+    for brand in BRANDS:
+        if base.startswith(brand):
+            return brand
+    return base.split(" ", 1)[0]
+
+
 def color_from_name(name: str):
     """DimProduct Color: the attribute after the first comma, if it is a known colour."""
     attr = name.split(",", 1)[1].strip() if "," in name else ""
@@ -113,6 +127,7 @@ def dim_product(sales: pd.DataFrame) -> pd.DataFrame:
     dim["Product Price Tier"] = dim["AverageSellingPrice"].map(price_tier)
     dim["Color"] = dim["Product Name"].map(color_from_name)
     dim["Brand"] = dim["Product Name"].map(brand_from_name)
+    dim["BrandFromName"] = dim["Product Name"].map(brand_first_word)
     return dim.rename(columns={"Sub-Category": "ProductLines"})
 
 
@@ -261,6 +276,10 @@ def retest_original_claims(df: pd.DataFrame) -> pd.DataFrame:
     ship_days = df.groupby("Ship Mode")["Shipping Days"].mean().sort_values()
     disc = df.groupby(["Category", "Segment"])["Discount"].mean().sort_values(ascending=False)
     freq = df.groupby(["Segment", "Customer Key"])["Order ID"].nunique().groupby("Segment").mean().sort_values(ascending=False)
+    attrs = dim_product(df)[["Product ID", "Brand", "Color"]]
+    with_attrs = df[["Product ID", "Sales"]].merge(attrs, on="Product ID", how="left")
+    brand = with_attrs.groupby("Brand")["Sales"].sum().sort_values(ascending=False)
+    color = with_attrs.groupby("Color")["Sales"].sum()
     q = df.groupby(df["Order Date"].dt.to_period("Q")).agg(s=("Sales", "sum"), o=("Order ID", "nunique"))
     aov = q["s"] / q["o"]
 
@@ -306,6 +325,13 @@ def retest_original_claims(df: pd.DataFrame) -> pd.DataFrame:
          freq.index[0] == "Corporate"),
         ("Average sales per order around $450-550 per quarter",
          f"${aov.min():,.0f}-${aov.max():,.0f}", 440 <= aov.min() and aov.max() <= 560),
+        ("Brands: Hon leads with ~$0.5M, then Canon, Cisco, Hewlett",
+         ", ".join(f"{b} ${v / 1e6:.2f}M" for b, v in brand.head(4).items()),
+         list(brand.index[:4]) == ["Hon", "Canon", "Cisco", "Hewlett"] and 0.45e6 <= brand.iloc[0] <= 0.55e6),
+        ("Colours: Black ~$0.6M, Red close to Black, White ~$0.55M",
+         f"Black ${color.get('Black', 0) / 1e6:.2f}M, Red ${color.get('Red', 0) / 1e6:.2f}M, "
+         f"White ${color.get('White', 0) / 1e6:.2f}M",
+         abs(color.get("Black", 0) - 0.6e6) <= 0.1e6 and abs(color.get("White", 0) - 0.55e6) <= 0.1e6),
     ]
     out = pd.DataFrame(rows, columns=["Original statement", "Recomputed (cleaned data)", "Holds"])
     out["Holds"] = out["Holds"].map({True: "yes", False: "no"})
