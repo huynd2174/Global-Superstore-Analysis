@@ -1,0 +1,77 @@
+{
+  "raw_rows": 51802,
+  "original": {
+    "rows": 51281,
+    "kpis": {
+      "Revenue": 12640483.77,
+      "Total Profit": 1467177.68,
+      "Total Costs": 11173306.09,
+      "Profit Margin %": 0.11606974121370989,
+      "Total Orders": 25723,
+      "Total Customers": 17414,
+      "Total Quantity Sold": 178273,
+      "Average Sales per Order": 491.40783617773974,
+      "Average Sales per Customer": 725.8805426668198,
+      "Total Shipping Cost": 1357820.91,
+      "Total Discount Amount": 2363612.1999999993,
+      "Average Shipping Duration Days": 3.9451453754801973,
+      "Late Shipment Rate %": 0.0021255435736432598
+    },
+    "negative_shipping_durations": 128,
+    "max_shipping_duration_days": 325,
+    "late_shipments": 109
+  },
+  "upgraded": {
+    "rows": 51290,
+    "kpis": {
+      "Revenue": 12642501.83878,
+      "Total Profit": 1467528.85145821,
+      "Total Costs": 11174972.98732179,
+      "Profit Margin %": 0.11607899054890122,
+      "Total Orders": 25728,
+      "Total Customers": 17415,
+      "Total Quantity Sold": 178305,
+      "Average Sales per Order": 491.39077420631224,
+      "Average Sales per Customer": 725.9547423933391,
+      "Total Shipping Cost": 1358085.6754,
+      "Total Discount Amount": 2363963.80122,
+      "Average Shipping Duration Days": 3.96937024761162,
+      "Late Shipment Rate %": 0.0
+    },
+    "negative_shipping_durations": 0,
+    "max_shipping_duration_days": 7,
+    "late_shipments": 0,
+    "customer_keys": 15707
+  },
+  "rows_only_in_upgraded": 9,
+  "rows_only_in_original": 0,
+  "customer_segment_counts": {
+    "original_model": {
+      "New Customers": 5729,
+      "Lost Customers": 5218,
+      "Hibernating Customers": 3880,
+      "Loyal": 2149,
+      "At Risk": 427,
+      "Cannot Lose Them": 10,
+      "Champions": 1
+    },
+    "same_rule_clean_data_customer_id": {
+      "New Customers": 5732,
+      "Lost Customers": 5217,
+      "Hibernating Customers": 3881,
+      "Loyal": 2146,
+      "At Risk": 428,
+      "Cannot Lose Them": 10,
+      "Champions": 1
+    },
+    "same_rule_clean_data_customer_key": {
+      "New Customers": 5180,
+      "Lost Customers": 4639,
+      "Hibernating Customers": 3382,
+      "Loyal": 2052,
+      "At Risk": 389,
+      "Champions": 40,
+      "Cannot Lose Them": 25
+    }
+  }
+}

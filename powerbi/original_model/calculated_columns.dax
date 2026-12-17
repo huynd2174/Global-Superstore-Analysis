@@ -1,0 +1,61 @@
+-- DimCustomer[CustomerSegment] (calculated column)
+CustomerSegment =
+VAR MaxDateInDataset = MAXX(ALL(FactSales), RELATED(DimDateFull[Date])) 
+VAR LastPurchaseDate = [LastOrderDate] 
+VAR FirstPurchaseDate = [FirstOrderDate] 
+VAR TotalRevenue = [TotalRevenuePerCustomer] 
+VAR TotalOrders = [TotalOrdersPerCustomer] 
+VAR TotalProfit = [TotalProfitPerCustomer] 
+
+VAR DaysSinceLastPurchase = 
+    IF(
+        NOT ISBLANK(LastPurchaseDate) && NOT ISBLANK(MaxDateInDataset) && LastPurchaseDate <= MaxDateInDataset,
+        DATEDIFF(LastPurchaseDate, MaxDateInDataset, DAY),
+        BLANK()
+    )
+VAR CustomerLifetimeDays = 
+    IF(
+        NOT ISBLANK(FirstPurchaseDate) && NOT ISBLANK(MaxDateInDataset) && FirstPurchaseDate <= MaxDateInDataset,
+        DATEDIFF(FirstPurchaseDate, MaxDateInDataset, DAY),
+        BLANK()
+    )
+
+// --- CÁC NGƯỠNG ĐƯỢC ĐỀ XUẤT THAY ĐỔI --- 
+VAR RecencyNew = 450          
+VAR OrdersNew = 2             
+
+VAR RecencyLost = 730         // Khách hàng không hoạt động > ~2 năm mới bị coi là Lost
+
+VAR RevenueChampion = 5500    
+VAR OrdersChampion = 6        
+VAR RecencyChampion = 45      
+
+VAR RevenueCannotLoseThem = 8000 
+VAR RecencyLoyal = 210        
+VAR OrdersLoyal = 2           
+
+VAR RecencyAtRiskStart = 211  
+VAR RecencyAtRiskEnd = 420    
+VAR RevenueAtRisk_Min_Target = 1200 
+
+VAR RecencyHibernatingStart = 211 
+VAR RecencyHibernatingEnd = 729   
+// --- KẾT THÚC NGƯỠNG ĐỀ XUẤT --- 
+
+RETURN
+SWITCH(TRUE(),
+    NOT ISBLANK(CustomerLifetimeDays) && CustomerLifetimeDays <= RecencyNew && TotalOrders <= OrdersNew, "New Customers",
+    NOT ISBLANK(DaysSinceLastPurchase) && DaysSinceLastPurchase > RecencyLost, "Lost Customers",
+    NOT ISBLANK(DaysSinceLastPurchase) && NOT ISBLANK(TotalRevenue) && NOT ISBLANK(TotalOrders)
+        && TotalRevenue >= RevenueChampion && TotalOrders >= OrdersChampion && DaysSinceLastPurchase <= RecencyChampion, "Champions",
+    NOT ISBLANK(DaysSinceLastPurchase) && NOT ISBLANK(TotalRevenue)
+        && TotalRevenue >= RevenueCannotLoseThem && DaysSinceLastPurchase <= RecencyLoyal
+        && NOT (TotalRevenue >= RevenueChampion && TotalOrders >= OrdersChampion && DaysSinceLastPurchase <= RecencyChampion), "Cannot Lose Them",
+    NOT ISBLANK(DaysSinceLastPurchase) && NOT ISBLANK(TotalRevenue)
+        && DaysSinceLastPurchase >= RecencyAtRiskStart && DaysSinceLastPurchase <= RecencyAtRiskEnd && TotalRevenue >= RevenueAtRisk_Min_Target, "At Risk",
+    NOT ISBLANK(DaysSinceLastPurchase) && NOT ISBLANK(TotalOrders)
+        && TotalOrders >= OrdersLoyal && DaysSinceLastPurchase <= RecencyLoyal, "Loyal", 
+    NOT ISBLANK(DaysSinceLastPurchase)
+        && DaysSinceLastPurchase >= RecencyHibernatingStart && DaysSinceLastPurchase <= RecencyHibernatingEnd, "Hibernating Customers",
+    "Hibernating Customers"
+)

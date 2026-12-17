@@ -1,0 +1,5 @@
+order_year,active_customers,new_customers,returning_customers,sales_from_new_customers,profit_from_new_customers,new_customer_revenue_share,new_customers_original_dax,retained_customers_original_dax
+2012,3902,3902,0,2259450.89,248936.16,1.0,3902,11805
+2013,4644,3693,951,2027347.68,224729.0,0.7572,4644,11063
+2014,5674,3906,1768,2121422.52,244152.48,0.6229,5674,10033
+2015,7014,4206,2808,2170562.55,233289.65,0.5048,7014,8693

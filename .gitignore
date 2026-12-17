@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Generated outputs (re-created by the notebook; README figures live in reports/)
+outputs/
+
+# Local data and secrets
+data/processed/
+.env
+*.key
+.DS_Store

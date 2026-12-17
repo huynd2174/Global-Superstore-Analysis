@@ -1,0 +1,509 @@
+{
+  "data_quality": {
+    "raw_rows": 51802,
+    "raw_columns": 24,
+    "cells_with_extra_whitespace": 10623,
+    "label_cells_with_inconsistent_case": 20659,
+    "numeric_cells_stored_as_text": 5187,
+    "duplicate_rows_exact_after_normalisation": 512,
+    "duplicate_rows_removed": 512,
+    "order_dates_not_matching_order_id": 115,
+    "order_dates_explained_by_day_month_swap": 115,
+    "ship_dates_day_month_swapped": 122,
+    "ship_dates_still_invalid": 0,
+    "corrupted_sales_cells": 4,
+    "corrupted_quantity_cells": 4,
+    "corrupted_profit_cells": 2,
+    "numeric_cells_imputed": 10,
+    "clean_rows": 51290,
+    "orders": 25728,
+    "customers": 17415,
+    "products": 3788,
+    "countries": 165,
+    "first_order_date": "2012-01-01",
+    "last_order_date": "2015-12-31",
+    "total_sales": 12642501.84,
+    "total_profit": 1467528.85,
+    "missing_values_excluding_postal_code": 0,
+    "postal_code_missing_share": 0.8051
+  },
+  "original_model_reconciliation": {
+    "Original Power BI model": {
+      "Order lines": 51281.0,
+      "Revenue": 12640483.77,
+      "Total Profit": 1467177.68,
+      "Total Orders": 25723.0,
+      "Total Customers": 17414.0,
+      "Average Shipping Duration Days": 3.9451,
+      "Negative shipping durations": 128.0,
+      "Late shipments (> 7 days)": 109.0
+    },
+    "Original ETL on cleaned data": {
+      "Order lines": 51290.0,
+      "Revenue": 12642501.83878,
+      "Total Profit": 1467528.851458,
+      "Total Orders": 25728.0,
+      "Total Customers": 17415.0,
+      "Average Shipping Duration Days": 3.96937,
+      "Negative shipping durations": 0.0,
+      "Late shipments (> 7 days)": 0.0
+    }
+  },
+  "kpi": {
+    "revenue": 12642501.83878,
+    "profit": 1467528.851458,
+    "profit_margin": 0.116079,
+    "orders": 25728,
+    "customers": 15707,
+    "order_lines": 51290,
+    "products": 3788,
+    "countries": 165,
+    "revenue_cagr_2012_2015": 0.239226
+  },
+  "seasonality": {
+    "q4_revenue_share": 0.340013,
+    "best_month": 12,
+    "worst_month": 2
+  },
+  "markets": {
+    "Africa": {
+      "revenue": 783773.181,
+      "profit": 88871.631,
+      "margin": 0.1134,
+      "avg_discount": 0.1567,
+      "revenue_share": 0.062
+    },
+    "LATAM": {
+      "revenue": 2164605.1335,
+      "profit": 221705.9957,
+      "margin": 0.1024,
+      "avg_discount": 0.1355,
+      "revenue_share": 0.1712
+    },
+    "USCA": {
+      "revenue": 2364129.0313,
+      "profit": 304214.4336,
+      "margin": 0.1287,
+      "avg_discount": 0.1504,
+      "revenue_share": 0.187
+    },
+    "Europe": {
+      "revenue": 3287336.2075,
+      "profit": 449560.7585,
+      "margin": 0.1368,
+      "avg_discount": 0.0909,
+      "revenue_share": 0.26
+    },
+    "Asia Pacific": {
+      "revenue": 4042658.2855,
+      "profit": 403176.0327,
+      "margin": 0.0997,
+      "avg_discount": 0.181,
+      "revenue_share": 0.3198
+    }
+  },
+  "tables_subcategory": {
+    "revenue": 757041.9368,
+    "profit": -64083.4057,
+    "margin": -0.0846,
+    "avg_discount": 0.2907
+  },
+  "discount_bands": {
+    "0%": {
+      "lines": 29024.0,
+      "revenue": 7001455.7242,
+      "profit": 1772759.9652,
+      "margin": 0.2532,
+      "loss_share": 0.0
+    },
+    "1-10%": {
+      "lines": 4664.0,
+      "revenue": 1953574.0501,
+      "profit": 336119.9295,
+      "margin": 0.1721,
+      "loss_share": 0.1932
+    },
+    "11-20%": {
+      "lines": 6274.0,
+      "revenue": 1757261.3289,
+      "profit": 173254.8481,
+      "margin": 0.0986,
+      "loss_share": 0.2332
+    },
+    "21-30%": {
+      "lines": 967.0,
+      "revenue": 382554.6963,
+      "profit": -21155.6204,
+      "margin": -0.0553,
+      "loss_share": 0.6215
+    },
+    "31-50%": {
+      "lines": 6189.0,
+      "revenue": 1176031.3997,
+      "profit": -380897.5729,
+      "margin": -0.3239,
+      "loss_share": 0.8733
+    },
+    ">50%": {
+      "lines": 4172.0,
+      "revenue": 371624.6396,
+      "profit": -412552.698,
+      "margin": -1.1101,
+      "loss_share": 1.0
+    }
+  },
+  "customers": {
+    "one_order_share": 0.697141,
+    "repeat_rate": 0.302859,
+    "repeat_rate_by_market": {
+      "Africa": 0.1017,
+      "LATAM": 0.2726,
+      "Asia Pacific": 0.2935,
+      "Europe": 0.319,
+      "USCA": 0.8234
+    }
+  },
+  "shipping": {
+    "avg_days_by_mode": {
+      "Same Day": 0.042,
+      "First Class": 2.189,
+      "Second Class": 3.222,
+      "Standard Class": 5.003
+    },
+    "max_market_spread_days": 0.062565
+  },
+  "pareto": {
+    "top20_customers_revenue_share": 0.664157,
+    "top20_products_revenue_share": 0.701119
+  },
+  "losses": {
+    "loss_lines": 12542,
+    "loss_line_share": 0.244531,
+    "total_loss": 920569.950142,
+    "loss_share_from_high_discount": 0.877813,
+    "line_share_with_high_discount": 0.202008,
+    "top_loss_subcategories": {
+      "Tables": 0.1566,
+      "Bookcases": 0.1102,
+      "Phones": 0.1047,
+      "Chairs": 0.1044,
+      "Machines": 0.0855
+    }
+  },
+  "countries": {
+    "loss_making_countries": 31,
+    "loss_countries_revenue_share": 0.092545,
+    "avg_discount_loss_countries": 0.48805,
+    "avg_discount_profitable_countries": 0.014489,
+    "largest_loss_countries": {
+      "Turkey": -98447.0,
+      "Nigeria": -80751.0,
+      "Netherlands": -41070.0,
+      "Honduras": -29482.0,
+      "Pakistan": -22447.0
+    }
+  },
+  "original_claims": {
+    "tested": 16,
+    "hold": 12,
+    "do_not_hold": [
+      "Central region has the highest profit, then East, West, South",
+      "Furniture for Corporate has the highest average discount",
+      "Corporate customers buy most often",
+      "Colours: Black ~$0.6M, Red close to Black, White ~$0.55M"
+    ]
+  },
+  "product_attributes": {
+    "brand_revenue_coverage_original": 0.4598,
+    "color_revenue_coverage_original": 0.180456,
+    "margin_by_price_tier": {
+      "Low": 0.1489,
+      "Medium": 0.1069,
+      "High": 0.1099
+    },
+    "loss_making_brands_over_100k": {
+      "Bevis": -14802.0,
+      "Barricks": -13233.0,
+      "Lesro": -13098.0,
+      "Chromcraft": -9931.0
+    },
+    "loss_brand_avg_discount": 0.303077
+  },
+  "original_measures_all_years": {
+    "Revenue": 12642501.83878,
+    "Total Profit": 1467528.851458,
+    "Total Costs": 11174972.987322,
+    "Profit Margin %": 0.116079,
+    "Total Shipping Cost": 1358085.6754,
+    "Total Original Sales": 15006465.64,
+    "Total Discount Amount": 2363963.80122,
+    "Total Orders": 25728.0,
+    "Total Quantity Sold": 178305.0,
+    "Average Quantity per Order": 6.930387,
+    "Total Customers": 17415.0,
+    "Average Sales per Order": 491.390774,
+    "Average Sales per Customer": 725.954742,
+    "Profit per Order": 57.040145,
+    "Profit per Customers": 84.268094,
+    "Average Shipping Duration Days": 3.96937,
+    "Total Late Shipments": 0.0,
+    "Late Shipment Rate %": 0.0,
+    "Average Sales per Transaction Day": 8840.910377,
+    "Sales of Top 5 Products": 370037.9917,
+    "Profit of Top 5 Products": 81945.6036,
+    "New Customers Count (original DAX)": 17415.0,
+    "Sales from New Customers (original DAX)": 12642501.83878,
+    "Profit from New Customers (original DAX)": 1467528.851458,
+    "Retained Customers Count (original DAX)": 0.0,
+    "New Customers Count (fixed)": 17415.0,
+    "Sales from New Customers (fixed)": 12642501.83878,
+    "Profit from New Customers (fixed)": 1467528.851458,
+    "Returning Customers (fixed)": 0.0,
+    "Sales SPLY": null,
+    "Sales YoY Growth %": null,
+    "Profit SPLY": null,
+    "Profit YoY Growth %": null,
+    "Sales YTD (at year end)": null,
+    "Current Year Profit": null,
+    "Previous Year Profit": null,
+    "Overall Total Sales - All Time": 12642501.83878
+  },
+  "original_pages": {
+    "Overview": [
+      "KPI cards",
+      "Revenue and profit by year-quarter",
+      "Revenue by segment",
+      "Revenue by category",
+      "Revenue by country (top 10)",
+      "Revenue by product line"
+    ],
+    "Product": [
+      "Category matrix",
+      "Sub-category matrix",
+      "Product matrix (top 20 by sales)",
+      "Profit by product line - top performers",
+      "Profit by product line - bottom performers",
+      "Profit treemap by product line",
+      "Revenue by colour",
+      "Revenue by brand"
+    ],
+    "Customer": [
+      "Sales and profit by segment",
+      "Top 10 customers by profit",
+      "Customers by average order value (histogram)",
+      "Purchase frequency by segment"
+    ],
+    "Geographic": [
+      "Revenue and margin by country (map)",
+      "Revenue by market",
+      "Profit by region",
+      "Country detail table (top 15)"
+    ],
+    "Discount": [
+      "Revenue and discount amount by category",
+      "Revenue by discount level",
+      "Profit margin by discount level",
+      "Average discount by category and segment (heatmap)"
+    ],
+    "Operations": [
+      "Orders and average sales per order by year-quarter",
+      "Orders by day of week",
+      "Shipping detail by ship mode"
+    ]
+  },
+  "quarterly_margin": {
+    "min": 0.10163,
+    "max": 0.131181,
+    "corr_with_revenue": 0.197693,
+    "corr_with_effective_discount": -0.703395,
+    "mean_abs_mix_effect": 0.002935,
+    "mean_abs_rate_effect": 0.008626
+  },
+  "retention": {
+    "year1_retention_by_cohort": {
+      "2012": 0.2437,
+      "2013": 0.1901,
+      "2014": 0.1907
+    },
+    "repeat_within_365_days": 0.192418,
+    "quarter1_retention_mean": 0.055139
+  },
+  "rfm": {
+    "Champions": {
+      "customers": 1371.0,
+      "customer_share": 0.0873,
+      "revenue_share": 0.2922,
+      "median_recency": 73.0,
+      "avg_orders": 5.0715
+    },
+    "Loyal": {
+      "customers": 455.0,
+      "customer_share": 0.029,
+      "revenue_share": 0.0565,
+      "median_recency": 373.0,
+      "avg_orders": 3.6791
+    },
+    "Promising High-Value": {
+      "customers": 1714.0,
+      "customer_share": 0.1091,
+      "revenue_share": 0.1919,
+      "median_recency": 119.0,
+      "avg_orders": 1.4656
+    },
+    "Need Attention": {
+      "customers": 5884.0,
+      "customer_share": 0.3746,
+      "revenue_share": 0.1765,
+      "median_recency": 272.0,
+      "avg_orders": 1.2296
+    },
+    "At Risk": {
+      "customers": 1994.0,
+      "customer_share": 0.1269,
+      "revenue_share": 0.226,
+      "median_recency": 847.0,
+      "avg_orders": 1.3837
+    },
+    "Hibernating": {
+      "customers": 4289.0,
+      "customer_share": 0.2731,
+      "revenue_share": 0.0568,
+      "median_recency": 913.0,
+      "avg_orders": 1.0713
+    }
+  },
+  "kmeans": {
+    "k": 3,
+    "silhouette": 0.349007,
+    "profiles": {
+      "1": {
+        "customers": 3465,
+        "median_recency": 153.0,
+        "mean_frequency": 3.5152,
+        "median_monetary": 1485.543,
+        "revenue_share": 0.5575,
+        "profit_share": 0.6232,
+        "persona": "Active high-spend repeat buyers"
+      },
+      "0": {
+        "customers": 7238,
+        "median_recency": 259.0,
+        "mean_frequency": 1.1213,
+        "median_monetary": 198.4635,
+        "revenue_share": 0.2447,
+        "profit_share": 0.1978,
+        "persona": "Active mid-spend one-off buyers"
+      },
+      "2": {
+        "customers": 5004,
+        "median_recency": 972.0,
+        "mean_frequency": 1.0855,
+        "median_monetary": 228.7528,
+        "revenue_share": 0.1979,
+        "profit_share": 0.179,
+        "persona": "Lapsed mid-spend one-off buyers"
+      }
+    },
+    "adjusted_rand_index_vs_rfm": 0.485372,
+    "pca_variance_explained": [
+      0.567915,
+      0.277141
+    ]
+  },
+  "original_segments": {
+    "counts": {
+      "New Customers": 5180,
+      "Lost Customers": 4639,
+      "Hibernating Customers": 3382,
+      "Loyal": 2052,
+      "At Risk": 389,
+      "Champions": 40,
+      "Cannot Lose Them": 25
+    },
+    "ari_vs_rfm": 0.40402,
+    "ari_vs_kmeans": 0.550709
+  },
+  "abc": {
+    "A": {
+      "products": 1066.0,
+      "product_share": 0.2814,
+      "revenue_share": 0.8001,
+      "profit_share": 0.7856,
+      "margin": 0.114,
+      "loss_making_products": 222.0
+    },
+    "B": {
+      "products": 971.0,
+      "product_share": 0.2563,
+      "revenue_share": 0.15,
+      "profit_share": 0.1452,
+      "margin": 0.1124,
+      "loss_making_products": 217.0
+    },
+    "C": {
+      "products": 1751.0,
+      "product_share": 0.4622,
+      "revenue_share": 0.05,
+      "profit_share": 0.0692,
+      "margin": 0.1607,
+      "loss_making_products": 238.0
+    }
+  },
+  "discount_regression": {
+    "coef": -1.859498,
+    "ci_low": -1.876958,
+    "ci_high": -1.842039,
+    "r2": 0.740979,
+    "n": 51290
+  },
+  "breakeven": {
+    "Supplies": "11-20%",
+    "Storage": "31-50%",
+    "Tables": "21-30%",
+    "Chairs": "21-30%",
+    "Phones": "31-50%",
+    "Bookcases": "31-50%",
+    "Art": "21-30%",
+    "Furnishings": "31-50%",
+    "Machines": "21-30%",
+    "Appliances": "31-50%",
+    "Accessories": "31-50%",
+    "Fasteners": "31-50%",
+    "Copiers": "21-30%",
+    "Envelopes": "31-50%",
+    "Labels": "31-50%",
+    "Paper": "31-50%",
+    "Binders": "31-50%"
+  },
+  "basket": {
+    "multi_item_orders": 12237,
+    "rules": 262,
+    "max_lift": 1.048432
+  },
+  "forecast": {
+    "selected_model": "Seasonal naive + growth",
+    "wape_selection": 0.1072,
+    "wape_test": 0.1193,
+    "wape_test_seasonal_naive": 0.2079,
+    "wape_test_by_horizon": {
+      "1": 0.1175,
+      "2": 0.1229,
+      "3": 0.1176
+    },
+    "bias_test": -0.0305
+  },
+  "star_schema": {
+    "FactSales": 51290,
+    "DimOrderPriority": 4,
+    "DimShipMode": 4,
+    "DimProduct": 3788,
+    "DimGeography": 3856,
+    "DimCustomer": 17415,
+    "DimDateFull": 1493
+  },
+  "run": {
+    "quick_run": false,
+    "data_file": "global_superstore_2016_with_errors.xlsx",
+    "runtime_seconds": 36.3
+  }
+}

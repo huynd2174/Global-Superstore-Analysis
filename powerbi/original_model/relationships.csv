@@ -1,0 +1,7 @@
+FromTableName,FromColumnName,ToTableName,ToColumnName,IsActive,Cardinality,CrossFilteringBehavior
+FactSales,Customer ID,DimCustomer,Customer ID,1,M:1,Single
+FactSales,Product ID,DimProduct,Product ID,1,M:1,Single
+FactSales,GeographyKey,DimGeography,GeographyKey,1,M:1,Single
+FactSales,OrderPriorityKey,DimOrderPriority,OrderPriorityKey,1,M:1,Single
+FactSales,ShipModeKey,DimShipMode,ShipModeKey,1,M:1,Single
+FactSales,OrderDateKey,DimDateFull,DateKey,1,M:1,Single

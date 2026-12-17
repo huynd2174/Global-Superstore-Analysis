@@ -1,0 +1,311 @@
+-- FactSales[Revenue]
+Revenue =
+SUM(FactSales[Sales])
+
+-- FactSales[Total Profit]
+Total Profit =
+SUM(FactSales[Profit])
+
+-- FactSales[Total Costs]
+Total Costs =
+[Revenue] - [Total Profit]
+
+-- FactSales[Profit Margin %]
+Profit Margin % =
+DIVIDE([Total Profit], [Revenue], 0)
+
+-- FactSales[Total Shipping Cost]
+Total Shipping Cost =
+SUM(FactSales[Shipping Cost])
+
+-- FactSales[Total Original Sales]
+Total Original Sales =
+SUM(FactSales[OriginalSales])
+
+-- FactSales[Total Discount Amount]
+Total Discount Amount =
+[Total Original Sales] - [Revenue]
+
+-- FactSales[Total Orders]
+Total Orders =
+DISTINCTCOUNT(FactSales[Order ID])
+
+-- FactSales[Average Quantity per Order]
+Average Quantity per Order =
+DIVIDE([Total Quantity Sold], [Total Orders], 0)
+
+-- FactSales[Total Quantity Sold]
+Total Quantity Sold =
+SUM(FactSales[Quantity])
+
+-- FactSales[Total Customers]
+Total Customers =
+DISTINCTCOUNT(FactSales[Customer ID])
+
+-- FactSales[Sales SPLY]
+Sales SPLY =
+CALCULATE([Revenue], SAMEPERIODLASTYEAR(DimDateFull[Date]))
+
+-- FactSales[Sales YoY Growth %]
+Sales YoY Growth % =
+VAR CurrentSales = [Revenue]
+VAR PreviousSales = [Sales SPLY]
+RETURN
+    IF(
+        PreviousSales <> 0, 
+        DIVIDE(CurrentSales - PreviousSales, PreviousSales, 0), 
+        0
+    )
+
+-- FactSales[Sales YTD]
+Sales YTD =
+TOTALYTD([Revenue], DimDateFull[Date])
+
+-- FactSales[Total Late Shipments]
+Total Late Shipments =
+CALCULATE(COUNTROWS(FactSales), FactSales[IsLateShipment] = TRUE())
+
+-- FactSales[Late Shipment Rate %]
+Late Shipment Rate % =
+DIVIDE([Total Late Shipments], COUNTROWS(FactSales), 0)
+
+-- FactSales[Product Sales Rank]
+Product Sales Rank =
+IF(
+    HASONEVALUE(DimProduct[Product Name]),
+    RANKX(
+        ALLSELECTED(DimProduct[Product Name]),
+        [Revenue],
+        ,
+        DESC,
+        Dense
+    )
+)
+
+-- FactSales[Customer Profit Rank]
+Customer Profit Rank =
+IF(
+    HASONEVALUE(DimCustomer[Customer Name]),
+    RANKX(
+        ALLSELECTED(DimCustomer[Customer Name]),
+        [Total Profit],
+        ,
+        DESC,
+        Dense
+    )
+)
+
+-- FactSales[Sales of Top 5 Products]
+Sales of Top 5 Products =
+VAR TopNProducts = 
+    TOPN(
+        5, 
+        ALLSELECTED(DimProduct[Product Name]), 
+        [Revenue], 
+        DESC
+    )
+RETURN
+    CALCULATE(
+        [Revenue],
+        KEEPFILTERS(TopNProducts)
+    )
+
+-- FactSales[% Product Sales of Category Total]
+% Product Sales of Category Total =
+DIVIDE(
+    [Revenue],
+    CALCULATE(
+        [Revenue],
+        ALLEXCEPT(DimProduct, DimProduct[Category])
+    ),
+    0
+)
+
+-- FactSales[Overall Total Sales - All Time]
+Overall Total Sales - All Time =
+CALCULATE(
+    [Revenue],
+    ALL(DimDateFull) 
+)
+
+-- FactSales[New Customers Count]
+New Customers Count =
+CALCULATE(
+    DISTINCTCOUNT(DimCustomer[Customer ID]),
+    FILTER(
+        DimCustomer,
+        DimCustomer[FirstOrderDate] IN VALUES(DimDateFull[Date])
+    )
+)
+
+-- FactSales[Sales from New Customers]
+Sales from New Customers =
+CALCULATE(
+    [Revenue],
+    FILTER(
+        DimCustomer,
+        DimCustomer[FirstOrderDateKey] IN VALUES(DimDateFull[DateKey])
+    )
+)
+
+-- FactSales[Retained Customers Count]
+Retained Customers Count =
+CALCULATE(
+    DISTINCTCOUNT(DimCustomer[Customer ID]),
+    FILTER(
+        DimCustomer,
+        DimCustomer[FirstOrderDateKey] < MIN(DimDateFull[DateKey]) 
+    )
+)
+
+-- FactSales[Average Sales per Order]
+Average Sales per Order =
+DIVIDE([Revenue], [Total Orders], 0)
+
+-- FactSales[Average Sales per Customer]
+Average Sales per Customer =
+DIVIDE([Revenue], [Total Customers], 0)
+
+-- FactSales[Average Shipping Duration Days]
+Average Shipping Duration Days =
+AVERAGE(FactSales[ShippingDurationDays])
+
+-- FactSales[Profit per Order]
+Profit per Order =
+DIVIDE([Total Profit], [Total Orders], 0)
+
+-- FactSales[Profit of Top 5 Products]
+Profit of Top 5 Products =
+VAR TopNProducts = 
+    TOPN(
+        5, 
+        ALLSELECTED(DimProduct[Product Name]), 
+        [Total Profit], 
+        DESC
+    )
+RETURN
+    CALCULATE(
+        [Total Profit],
+        KEEPFILTERS(TopNProducts)
+    )
+
+-- FactSales[Profit per Customers]
+Profit per Customers =
+DIVIDE([Total Profit], [Total Customers], 0)
+
+-- FactSales[Average Sales per Transaction Day]
+Average Sales per Transaction Day =
+AVERAGEX(
+    VALUES(DimDateFull[Date]), 
+    [Revenue]
+)
+
+-- FactSales[TotalProfitByCustomer]
+TotalProfitByCustomer =
+CALCULATE(
+    SUM(FactSales[Profit]),
+    ALLEXCEPT(FactSales, FactSales[Customer ID])
+)
+
+-- FactSales[PurchaseFrequency]
+PurchaseFrequency =
+CALCULATE(
+    DISTINCTCOUNT(FactSales[Order ID]),
+    ALLEXCEPT(FactSales, FactSales[Customer ID])
+)
+
+-- FactSales[Profit SPLY]
+Profit SPLY =
+CALCULATE(
+    [Total Profit],
+    SAMEPERIODLASTYEAR(DimDateFull[Date])
+)
+
+-- FactSales[LastPurchaseDate]
+LastPurchaseDate =
+CALCULATE(
+    MAX(DimDateFull[Date]),
+    ALLEXCEPT(FactSales, FactSales[Customer ID])
+)
+
+-- FactSales[Profit YOY Growth %]
+Profit YOY Growth % =
+VAR CurrentProfit = [Current Year Profit]
+VAR PreviousProfit = [Profit SPLY]
+RETURN
+    IF(
+        PreviousProfit <> 0, 
+        DIVIDE(CurrentProfit - PreviousProfit, PreviousProfit, 0), 
+        0
+    )
+
+-- FactSales[Current Year Profit]
+Current Year Profit =
+CALCULATE(
+    [Total Profit],
+    ALL(DimDateFull),
+    VALUES(DimDateFull[Year])
+)
+
+-- FactSales[Previous Year Profit]
+Previous Year Profit =
+CALCULATE(
+    [Total Profit],
+    PREVIOUSYEAR(DimDateFull[Date])
+)
+
+-- DimCustomer[FirstOrderDate]
+FirstOrderDate =
+CALCULATE(
+    MINX(FactSales, RELATED(DimDateFull[Date])),
+    ALLEXCEPT(DimCustomer, DimCustomer[Customer ID]) 
+)
+
+-- DimCustomer[LastOrderDate]
+LastOrderDate =
+CALCULATE(
+    MAXX(FactSales, RELATED(DimDateFull[Date])),
+    ALLEXCEPT(DimCustomer, DimCustomer[Customer ID]) 
+)
+
+-- DimCustomer[TotalRevenuePerCustomer]
+TotalRevenuePerCustomer =
+CALCULATE(
+    SUM(FactSales[Sales]),
+    ALLEXCEPT(DimCustomer, DimCustomer[Customer ID])
+)
+
+-- DimCustomer[TotalOrdersPerCustomer]
+TotalOrdersPerCustomer =
+CALCULATE(
+    DISTINCTCOUNT(FactSales[Order ID]),
+    ALLEXCEPT(DimCustomer, DimCustomer[Customer ID]) 
+)
+
+-- DimCustomer[TotalProfitPerCustomer]
+TotalProfitPerCustomer =
+CALCULATE(
+    SUM(FactSales[Profit]),
+    ALLEXCEPT(DimCustomer, DimCustomer[Customer ID]) 
+)
+
+-- DimCustomer[Number of Customers]
+Number of Customers =
+DISTINCTCOUNT(DimCustomer[Customer ID])
+
+-- DimCustomer[FirstOrderDateKey]
+FirstOrderDateKey =
+CALCULATE(
+    MINX(FactSales, RELATED(DimDateFull[DateKey])),
+    ALLEXCEPT(DimCustomer, DimCustomer[Customer ID]) 
+)
+
+-- FactSales[Profit from New Customers]
+Profit from New Customers =
+CALCULATE(
+    [Total Profit],
+    FILTER(
+        DimCustomer,
+        DimCustomer[FirstOrderDateKey] IN VALUES(DimDateFull[DateKey])
+    )
+)

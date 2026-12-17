@@ -1,0 +1,22 @@
+{
+  "extracted": {
+    "power_query": 7,
+    "measures": 46,
+    "calculated_columns": 1,
+    "relationships": 6
+  },
+  "parity": {
+    "DimProduct.Brand": 1.0,
+    "DimProduct.Color": 1.0,
+    "DimProduct.Product Price Tier": 1.0,
+    "FactSales.DiscountAmount_ETL": 1.0,
+    "FactSales.OriginalSales": 1.0,
+    "DimCustomer.CustomerSegment": 1.0,
+    "DimDateFull.rows": [
+      1493,
+      1493
+    ],
+    "DimDateFull.Day of Week": 1.0,
+    "DimDateFull.IsWeekend": 1.0
+  }
+}
